@@ -121,7 +121,7 @@ export const billsLocale = {
   'bills.form.store.legalName': 'Tên công ty',
   'bills.form.store.logo': 'Logo',
   'bills.form.store.logo.hint':
-    'URL ảnh (src) hoặc tải lên (≤ 400 KB). Để trống → mẫu in tên cửa hàng dạng chữ.',
+    'URL ảnh (src) hoặc tải lên (≤ 400 KB). Trình duyệt sẽ nhớ logo cho cửa hàng này; xoá để quên. Để trống → mẫu in tên cửa hàng dạng chữ.',
   'bills.form.store.logo.upload': 'Tải lên',
   'bills.form.store.logo.uploaded': 'Ảnh đã tải lên',
   'bills.form.store.name': 'Tên cửa hàng',
@@ -213,6 +213,8 @@ export const billsLocale = {
   'bills.form.store.logo.none': 'Dạng chữ',
   'bills.form.store.logo.src': 'URL ảnh logo (src), vd. https://…/logo.png',
   'bills.form.store.logo.error': 'Không tải được ảnh này (sai URL hoặc máy chủ chặn hotlink).',
+  'bills.form.store.logo.notRemembered':
+    'Bộ nhớ trình duyệt đã đầy nên logo này sẽ không được nhớ. Hãy dùng ảnh nhỏ hơn hoặc URL ảnh.',
   'bills.form.store.logo.tooLarge': 'Logo phải nhỏ hơn hoặc bằng 400 KB',
   'bills.catalog.template.hint':
     'Cùng cấu trúc với sheet SKU (STT, ACCOUNT, BARCODE, ART CODE, SKU NAME, NOTE), mỗi cửa hàng một dòng ví dụ',

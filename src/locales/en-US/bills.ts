@@ -118,7 +118,7 @@ export const billsLocale = {
   'bills.form.store.legalName': 'Company / legal name',
   'bills.form.store.logo': 'Logo',
   'bills.form.store.logo.hint':
-    'Image URL (src) or upload (≤ 400 KB). Empty → the template prints the store name as a wordmark.',
+    'Image URL (src) or upload (≤ 400 KB). Remembered for this store in your browser; clear it to forget. Empty → the template prints the store name as a wordmark.',
   'bills.form.store.logo.upload': 'Upload',
   'bills.form.store.logo.uploaded': 'Uploaded image',
   'bills.form.store.name': 'Store name',
@@ -211,6 +211,8 @@ export const billsLocale = {
   'bills.form.store.logo.src': 'Logo image URL (src), e.g. https://…/logo.png',
   'bills.form.store.logo.error':
     "This image couldn't be loaded (bad URL or the host blocks hotlinking).",
+  'bills.form.store.logo.notRemembered':
+    "Browser storage is full, so this logo won't be remembered. Use a smaller image or an image URL.",
   'bills.form.store.logo.tooLarge': 'Logo must be 400 KB or smaller',
   'bills.catalog.template.hint':
     'Same layout as the SKU sheet (STT, ACCOUNT, BARCODE, ART CODE, SKU NAME, NOTE), one example row per store',

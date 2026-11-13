@@ -11,6 +11,7 @@ import { normalizeBillData, switchBillTemplate } from '@/components/Bills/helper
 import { randomSeed } from '@/components/Bills/helpers/random';
 import { BILL_DRAFT_STORAGE_KEY, BILL_RENDER_API } from '@/const/bill';
 import { TBillFormFields } from '@/pages/admin/bills/create/helpers/billFormKeys';
+import { saveStoreLogo, withStoreLogo } from '@/pages/admin/bills/create/helpers/storeLogos';
 import { useBillResolver } from '@/pages/admin/bills/create/hooks/useBillResolver';
 import { billFromQuery, billToQuery } from '@/utils/bill-query';
 import { readLocalStorage, removeLocalStorage, writeLocalStorage } from '@/utils/local-storage';
@@ -45,10 +46,13 @@ export const useBillForm = () => {
   const { FormSchema } = useBillResolver();
 
   // The page link wins over the local draft, so a shared/bookmarked link opens exactly that bill.
+  // Links drop uploaded (data URL) logos, so fall back to the one remembered for the store.
   const initialValues = useMemo(
     () =>
-      normalizeBillData(
-        billFromLocation() ?? readLocalStorage<TBillFormFields>(BILL_DRAFT_STORAGE_KEY) ?? {},
+      withStoreLogo(
+        normalizeBillData(
+          billFromLocation() ?? readLocalStorage<TBillFormFields>(BILL_DRAFT_STORAGE_KEY) ?? {},
+        ),
       ),
     [],
   );
@@ -99,15 +103,44 @@ export const useBillForm = () => {
     return () => clearTimeout(timer);
   }, [deferred]);
 
+  // Remember each store's logo so picking that template again brings it back.
+  const { templateId: deferredTemplateId, store: deferredStore } = deferred;
+  const logoQuotaWarned = useRef(false);
+  useEffect(() => {
+    if (!deferredTemplateId || !deferredStore) return;
+    try {
+      saveStoreLogo(deferredTemplateId, deferredStore);
+    } catch {
+      if (logoQuotaWarned.current) return;
+      logoQuotaWarned.current = true;
+      message.warning(
+        formatMessage({
+          id: 'bills.form.store.logo.notRemembered',
+          defaultMessage:
+            "Browser storage is full, so this logo won't be remembered. Use a smaller image or an image URL.",
+        }),
+      );
+    }
+  }, [
+    deferredTemplateId,
+    deferredStore?.logoUrl,
+    deferredStore?.logoWidth,
+    deferredStore?.logoAlign,
+    deferredStore?.showLogo,
+    formatMessage,
+  ]);
+
   const handleTemplateChange = useCallback(
     (templateId: string) => {
-      methods.reset(switchBillTemplate(normalizeBillData(methods.getValues()), templateId));
+      methods.reset(
+        withStoreLogo(switchBillTemplate(normalizeBillData(methods.getValues()), templateId)),
+      );
     },
     [methods],
   );
 
   const handleResetStore = useCallback(() => {
-    const fresh = normalizeBillData({ templateId: methods.getValues('templateId') });
+    const fresh = withStoreLogo(normalizeBillData({ templateId: methods.getValues('templateId') }));
     methods.setValue('store', fresh.store, { shouldDirty: true });
     methods.setValue('transaction', { ...fresh.transaction }, { shouldDirty: true });
     methods.setValue('footerNote', fresh.footerNote, { shouldDirty: true });
@@ -115,7 +148,9 @@ export const useBillForm = () => {
 
   const handleResetAll = useCallback(() => {
     removeLocalStorage(BILL_DRAFT_STORAGE_KEY);
-    methods.reset(normalizeBillData({ templateId: methods.getValues('templateId') }));
+    methods.reset(
+      withStoreLogo(normalizeBillData({ templateId: methods.getValues('templateId') })),
+    );
   }, [methods]);
 
   const handleShuffleCodes = useCallback(() => {

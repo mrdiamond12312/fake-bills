@@ -32,3 +32,6 @@ export const API_BODY_STORAGE_KEY = 'receipt-lab.api-body';
 
 /** Last language picked in the API docs client examples */
 export const API_CLIENT_LANGUAGE_STORAGE_KEY = 'receipt-lab.api-client-language';
+
+/** templateId → logo the user set for that store, restored when they pick it again. */
+export const STORE_LOGO_STORAGE_KEY = 'receipt-lab.store-logos';
