@@ -139,4 +139,9 @@ export const receiptLocale = {
   'receipt.dateLongLine': 'Ngày {day} tháng {month} năm {year} - Giờ: {time}',
   'receipt.totalQtyShort': 'Tổng số lượng',
   'receipt.invoiceDiscount': 'Giảm giá hóa đơn',
+  'receipt.invoiceDetails': 'Chi tiết hóa đơn',
+  'receipt.receiptCode': 'Mã phiếu',
+  'receipt.samplePageNotice':
+    'Trang mẫu dùng để kiểm thử OCR, không có giá trị thanh toán hay xuất hóa đơn.',
+  'receipt.vatInvoiceUnavailable': 'Trang mẫu: không xuất được hóa đơn GTGT.',
 };
