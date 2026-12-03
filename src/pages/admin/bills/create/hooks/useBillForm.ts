@@ -78,9 +78,13 @@ export const useBillForm = () => {
   const totals = useMemo(() => calculateTotals(bill), [bill]);
   const codes = useMemo(
     () => generateBillCodes(bill),
-    // templates build their barcode number from the store/POS/ticket/date fields
+    // templates build their barcode / QR from the store, POS, ticket, date and (QR) item fields
     [
       bill.templateId,
+      bill.store,
+      bill.items,
+      bill.tax,
+      bill.display.language,
       bill.display.seed,
       bill.display.qrText,
       bill.display.barcodeText,

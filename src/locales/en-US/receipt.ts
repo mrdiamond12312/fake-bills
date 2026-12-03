@@ -138,4 +138,8 @@ export const receiptLocale = {
   'receipt.dateLongLine': 'Date {day}/{month}/{year} - Time: {time}',
   'receipt.totalQtyShort': 'Total quantity',
   'receipt.invoiceDiscount': 'Invoice discount',
+  'receipt.invoiceDetails': 'Invoice details',
+  'receipt.receiptCode': 'Receipt code',
+  'receipt.samplePageNotice': 'Sample page for OCR testing. Not valid for payment or invoicing.',
+  'receipt.vatInvoiceUnavailable': 'Sample page: VAT invoices cannot be issued.',
 };

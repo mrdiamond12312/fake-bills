@@ -42,6 +42,7 @@ export const AeonCitimart: TStory = { args: { templateId: 'aeon-citimart' } };
 export const Coopmart: TStory = { args: { templateId: 'coopmart' } };
 export const Emart: TStory = { args: { templateId: 'emart' } };
 export const LotteMart: TStory = { args: { templateId: 'lotte-mart' } };
+export const LotteMartQr: TStory = { args: { templateId: 'lotte-mart-qr' } };
 export const WinMart: TStory = { args: { templateId: 'winmart' } };
 export const WinMart2026: TStory = { args: { templateId: 'winmart-2026' } };
 export const FamilyMart: TStory = { args: { templateId: 'familymart' } };

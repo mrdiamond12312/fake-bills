@@ -201,6 +201,11 @@ export type TBillTemplate = {
    */
   barcodeValue?: (data: TBillData, random: ReturnType<typeof createRandom>) => string;
   /**
+   * What this store's QR holds, built from the bill. Used when `display.qrText` is empty;
+   * default: a link to our SAMPLE invoice-details page (/api/invoice).
+   */
+  qrValue?: (data: TBillData) => string;
+  /**
    * Where this store's receipt carries the OCR `bill_id` and which backend rule checks it.
    * Templates without it have no Bill ID field.
    */

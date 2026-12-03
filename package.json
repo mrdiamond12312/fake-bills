@@ -48,6 +48,7 @@
     "bwip-js": "^4.11.4",
     "classnames": "^2.5.1",
     "dayjs": "^1.11.23",
+    "fflate": "^0.8.3",
     "framer-motion": "11.18.2",
     "highlight.js": "11.11.1",
     "html-to-image": "^1.11.13",

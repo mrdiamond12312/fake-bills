@@ -24,6 +24,9 @@ export const templatesLocale = {
   'bills.template.lotte-mart.name': 'Lotte Mart layout',
   'bills.template.lotte-mart.description':
     'Hypermarket, unaccented mono, numbered lines with barcode row, barcode before policy',
+  'bills.template.lotte-mart-qr.name': 'Lotte Mart QR slip layout',
+  'bills.template.lotte-mart-qr.description':
+    'Short slip instead of the receipt: counts, total, big QR, receipt barcode, note',
   'bills.template.go-tops.name': 'GO! / Tops Market layout',
   'bills.template.go-tops.description':
     'Hypermarket POS: qty × price lines, double-height total, VAT table, QR footer',

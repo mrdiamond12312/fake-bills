@@ -1,6 +1,7 @@
 import { toSVG } from 'bwip-js';
 
 import { formatDateTime } from '@/components/Bills/helpers/calc';
+import { invoicePageUrl } from '@/components/Bills/helpers/invoice-link';
 import { createRandom } from '@/components/Bills/helpers/random';
 import { BILL_TEMPLATE_MAP, baseTemplateId } from '@/components/Bills/registry';
 import type { TBillCodes, TBillData } from '@/components/Bills/types';
@@ -26,26 +27,25 @@ const randomTaxAuthorityCode = (
 
 /**
  * QR + barcode for a bill. Custom content from `display.qrText` / `display.barcodeText` when set;
- * otherwise random but seeded, with the QR pointing at example.com. The barcode falls back to the
- * template's own receipt-number format (`barcodeValue`) when it has one. `transaction.billId`
+ * otherwise the template's `qrValue`, else a link to our SAMPLE invoice page (/api/invoice). The
+ * barcode falls back to the template's own receipt-number format (`barcodeValue`) when it has one. `transaction.billId`
  * overrides whichever of the two (Mã CQT or barcode) the template prints as the OCR `bill_id`.
  */
-export const generateBillCodes = (
-  data: Pick<TBillData, 'display' | 'transaction' | 'templateId'>,
-) => {
+export const generateBillCodes = (data: TBillData) => {
   const seed = data.display?.seed || 'receipt-lab';
   const random = createRandom(seed);
   // separate stream so adding codes never shifts the ones above for an existing seed
   const extraRandom = createRandom(`${seed}:codes`);
   const template = BILL_TEMPLATE_MAP[baseTemplateId(data.templateId)];
 
-  const lookupCode = data.transaction?.lookupCode || random.alphanumeric(10);
-  const randomQr = `https://einvoice.example.com/lookup?code=${lookupCode}&ref=${random.alphanumeric(
-    12,
-  )}`;
+  // the QR used to be a random example.com link built from these two draws; keep drawing them so
+  // the barcode below stays the same for an existing seed
+  if (!data.transaction?.lookupCode) random.alphanumeric(10);
+  random.alphanumeric(12);
+  const randomQr = template?.qrValue ? template.qrValue(data) : invoicePageUrl(data);
   const digitsBarcode = random.digits(20);
   const randomBarcode = template?.barcodeValue
-    ? template.barcodeValue(data as TBillData, extraRandom)
+    ? template.barcodeValue(data, extraRandom)
     : digitsBarcode;
   const presetTaxAuthorityCode = randomTaxAuthorityCode(
     createRandom(`${seed}:cqt`),

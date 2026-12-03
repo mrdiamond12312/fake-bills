@@ -5,6 +5,7 @@ import {
   DownloadOutlined,
   ExportOutlined,
   LinkOutlined,
+  ScanOutlined,
   ShareAltOutlined,
 } from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
@@ -50,6 +51,7 @@ const AdminBillCreate: React.FC = () => {
   const t = (id: string, defaultMessage: string) => formatMessage({ id, defaultMessage });
   const [previewMode, setPreviewMode] = useState<TPreviewMode>('flat');
   const [zoom, setZoom] = useState(1);
+  const [showScanner, setShowScanner] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const screens = Grid.useBreakpoint();
   const { token } = theme.useToken();
@@ -255,6 +257,21 @@ const AdminBillCreate: React.FC = () => {
                       value={zoom}
                       onChange={setZoom}
                     />
+                    <Tooltip
+                      title={t(
+                        'bills.scanner.toggle.hint',
+                        'Drag a scanner over the QR or barcode to read and open it',
+                      )}
+                    >
+                      <Button
+                        size="small"
+                        icon={<ScanOutlined />}
+                        type={showScanner ? 'primary' : 'default'}
+                        onClick={() => setShowScanner((value) => !value)}
+                      >
+                        {t('bills.scanner.toggle', 'Scanner')}
+                      </Button>
+                    </Tooltip>
                   </Flex>
                 ) : null}
                 {/* The flat bill stays mounted (off-screen in projector mode) — it is the projector's texture source */}
@@ -274,6 +291,8 @@ const AdminBillCreate: React.FC = () => {
                     codes={codes}
                     paperWidth={view.paperWidth}
                     zoom={previewMode === 'flat' ? zoom : 1}
+                    showScanner={previewMode === 'flat' && showScanner}
+                    onCloseScanner={() => setShowScanner(false)}
                   />
                 </div>
                 {previewMode === 'projector' ? (

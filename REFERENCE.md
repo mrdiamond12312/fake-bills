@@ -19,14 +19,15 @@ For setup and day-to-day usage, see [README.md](README.md).
 3. [Bill ID](#bill-id)
 4. [Templates](#templates)
 5. [Render API](#render-api)
-6. [Product catalog (xlsx)](#product-catalog-xlsx)
-7. [Shareable page links](#shareable-page-links)
-8. [i18n](#i18n)
-9. [Fonts](#fonts)
-10. [Watermark](#watermark)
-11. [Adding a template](#adding-a-template)
-12. [Project structure](#project-structure)
-13. [Scripts](#scripts)
+6. [Invoice page (QR link)](#invoice-page-qr-link)
+7. [Product catalog (xlsx)](#product-catalog-xlsx)
+8. [Shareable page links](#shareable-page-links)
+9. [i18n](#i18n)
+10. [Fonts](#fonts)
+11. [Watermark](#watermark)
+12. [Adding a template](#adding-a-template)
+13. [Project structure](#project-structure)
+14. [Scripts](#scripts)
 
 ---
 
@@ -166,7 +167,7 @@ type BillRenderRequest = {
   /** Unknown ids fall back to the default template. Live list: GET /api/bills/render?list=templates */
   templateId?:
     | 'winmart' | 'winmart-2026' | 'coopmart' | 'circle-k' | 'familymart' | 'aeon'
-    | 'aeon-citimart' | 'lotte-mart' | 'emart' | 'go-tops' | 'farmers-market' | 'kingfood';
+    | 'aeon-citimart' | 'lotte-mart' | 'lotte-mart-qr' | 'emart' | 'go-tops' | 'farmers-market' | 'kingfood';
   store?: {
     /** Printed exactly as given. Empty → the template's fictional default */
     name?: string;
@@ -613,6 +614,27 @@ Legacy params are kept so old links keep working. Don't use them for new code.
 | `items` | `items` (JSON array) |
 
 ---
+
+## Invoice page (QR link)
+
+Every template's QR opens `GET /api/invoice?c=<code>`, a SAMPLE invoice-details page: seller,
+receipt code, items, totals. The receipt code is what the bill prints as its OCR `bill_id`: the
+Mã CQT for CQT stores (WinMart, Co.opmart, Aeon, Kingfood), else the receipt barcode number.
+
+- `c` is the bill packed into the link: compact JSON → deflate (`fflate`) → base64url, with logos,
+  display options and template-default values left out (≈370 chars for 3 items, ≈460 for 10).
+  Nothing is stored server-side; see `helpers/invoice-link.ts`.
+- Plain server HTML with no scripts, so a reader that doesn't run JS (an AI fetcher, curl) sees
+  everything. The SAMPLE watermark and banner are always on; values are HTML-escaped. A bad code
+  gives 404.
+- The link's origin: the browser preview uses its own; the server uses `SITE_ORIGIN`, else Vercel's
+  production domain, else `http://localhost:$PORT`.
+- Overrides: `display.qrText` replaces the link on one bill; a template's `qrValue` replaces it for
+  that store (use it once we know what a retailer's real QR opens).
+- These QRs are dense: they decode in every template at the default `scale=2`, but several fail at
+  `scale=1`.
+- The composer's **Scanner** (next to Zoom) reads the QR / barcode under a draggable frame and
+  opens the link, for checking on a PC.
 
 ## Product catalog (xlsx)
 
