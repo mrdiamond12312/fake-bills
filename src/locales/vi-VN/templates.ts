@@ -24,6 +24,9 @@ export const templatesLocale = {
   'bills.template.lotte-mart.name': 'Mẫu Lotte Mart',
   'bills.template.lotte-mart.description':
     'Đại siêu thị, mono không dấu, dòng hàng đánh số kèm dòng mã vạch, mã vạch trước phần chính sách',
+  'bills.template.lotte-mart-qr.name': 'Mẫu phiếu QR Lotte Mart',
+  'bills.template.lotte-mart-qr.description':
+    'Phiếu ngắn thay phiếu thanh toán: số mặt hàng, tổng tiền, QR lớn, mã vạch, ghi chú',
   'bills.template.go-tops.name': 'Mẫu GO! / Tops Market',
   'bills.template.go-tops.description':
     'POS đại siêu thị: dòng SL × giá, tổng tiền in cao gấp đôi, bảng VAT, QR cuối phiếu',
