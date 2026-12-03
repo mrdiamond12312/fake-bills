@@ -30,10 +30,9 @@ body {
 
 // Draggable code scanner over the bill preview: corner brackets + a sweeping line.
 .scanner-frame {
-  background-image: linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e),
-    linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e),
-    linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e),
-    linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e);
+  // --scanner-color / --scanner-line come from the AntD theme tokens (set inline by Scanner)
+  @c: linear-gradient(var(--scanner-color), var(--scanner-color));
+  background-image: @c, @c, @c, @c, @c, @c, @c, @c;
   background-repeat: no-repeat;
   background-size: 22px 4px, 4px 22px, 22px 4px, 4px 22px, 22px 4px, 4px 22px, 22px 4px, 4px 22px;
   background-position: left top, left top, right top, right top, left bottom, left bottom,
@@ -45,8 +44,8 @@ body {
   left: 8px;
   right: 8px;
   height: 2px;
-  background: #ef4444;
-  box-shadow: 0 0 8px #ef4444;
+  background: var(--scanner-line);
+  box-shadow: 0 0 8px var(--scanner-line);
   animation: scanner-sweep 1.6s ease-in-out infinite alternate;
 }
 

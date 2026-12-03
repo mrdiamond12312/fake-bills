@@ -1,11 +1,13 @@
 import { CloseOutlined, CopyOutlined, ExportOutlined } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
-import { Button, Flex, message, Tag, Typography } from 'antd';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, Flex, message, Tag, theme, Typography } from 'antd';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { TBillCodes } from '@/components/Bills/types';
 
 const SIZE = 132;
+const PANEL_WIDTH = 240;
+const GAP = 8;
 
 type TScanResult = { kind: 'qr' | 'barcode'; value: string } | null;
 
@@ -33,6 +35,24 @@ export const Scanner: React.FC<TScanner> = ({ containerRef, codes, onClose }) =>
   const drag = useRef<{ x: number; y: number } | null>(null);
   const [position, setPosition] = useState({ x: 16, y: 16 });
   const [result, setResult] = useState<TScanResult>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [placement, setPlacement] = useState({ above: false, alignRight: false });
+  const { token } = theme.useToken();
+  const accent = result ? token.colorSuccess : token.colorPrimary;
+
+  // Open the panel where it fits inside the preview area: below or above, left- or right-aligned.
+  useLayoutEffect(() => {
+    const frame = frameRef.current?.getBoundingClientRect();
+    const area = frameRef.current?.closest('.checkerboard')?.getBoundingClientRect();
+    const panelHeight = panelRef.current?.offsetHeight ?? 0;
+    if (!frame || !area) return;
+    const fitsBelow = frame.bottom + GAP + panelHeight <= area.bottom;
+    const fitsAbove = frame.top - GAP - panelHeight >= area.top;
+    setPlacement({
+      above: !fitsBelow && fitsAbove,
+      alignRight: frame.left + PANEL_WIDTH > area.right && frame.right - PANEL_WIDTH >= area.left,
+    });
+  }, [position, result]);
 
   const scan = useCallback(() => {
     const frame = frameRef.current?.getBoundingClientRect();
@@ -70,7 +90,20 @@ export const Scanner: React.FC<TScanner> = ({ containerRef, codes, onClose }) =>
   const isLink = result ? /^https?:\/\//.test(result.value) : false;
 
   return (
-    <div className="absolute z-20" style={{ left: position.x, top: position.y, width: SIZE }}>
+    <div
+      className="absolute z-20"
+      style={
+        {
+          left: position.x,
+          top: position.y,
+          width: SIZE,
+          height: SIZE,
+          // read by the .scanner-frame / .scanner-line CSS
+          '--scanner-color': accent,
+          '--scanner-line': token.colorError,
+        } as React.CSSProperties
+      }
+    >
       <div
         ref={frameRef}
         role="button"
@@ -79,13 +112,12 @@ export const Scanner: React.FC<TScanner> = ({ containerRef, codes, onClose }) =>
           id: 'bills.scanner.frame',
           defaultMessage: 'Scanner, drag it over a code',
         })}
-        className="scanner-frame relative cursor-grab touch-none select-none rounded-lg active:cursor-grabbing"
+        className="scanner-frame relative h-full cursor-grab touch-none select-none active:cursor-grabbing"
         style={{
-          height: SIZE,
-          boxShadow: `0 0 0 2px ${
-            result ? '#16a34a' : 'rgba(15, 118, 110, 0.9)'
-          }, 0 6px 20px rgba(0,0,0,.25)`,
-          backgroundColor: result ? 'rgba(22, 163, 74, 0.08)' : 'rgba(15, 118, 110, 0.06)',
+          borderRadius: token.borderRadiusLG,
+          // 8-digit hex: the theme colour at low alpha, so the code stays visible underneath
+          boxShadow: `0 0 0 2px ${accent}, ${token.boxShadowSecondary}`,
+          backgroundColor: `${accent}14`,
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -94,19 +126,28 @@ export const Scanner: React.FC<TScanner> = ({ containerRef, codes, onClose }) =>
         <div className="scanner-line" />
         <Button
           size="small"
-          type="text"
+          shape="circle"
           icon={<CloseOutlined />}
-          className="absolute -right-3 -top-3 rounded-full bg-white shadow"
+          className="absolute -right-3 -top-3"
+          style={{ boxShadow: token.boxShadowSecondary }}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={onClose}
           aria-label={formatMessage({ id: 'bills.scanner.close', defaultMessage: 'Close scanner' })}
         />
       </div>
       <Flex
+        ref={panelRef}
         vertical
         gap={4}
-        className="mt-2 rounded-lg bg-white p-2 shadow-lg"
-        style={{ width: Math.max(SIZE, 240) }}
+        className="absolute p-2"
+        style={{
+          width: PANEL_WIDTH,
+          [placement.above ? 'bottom' : 'top']: SIZE + GAP,
+          [placement.alignRight ? 'right' : 'left']: 0,
+          background: token.colorBgElevated,
+          borderRadius: token.borderRadiusLG,
+          boxShadow: token.boxShadowSecondary,
+        }}
       >
         {result ? (
           <>
