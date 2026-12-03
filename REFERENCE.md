@@ -633,6 +633,8 @@ Mã CQT for CQT stores (WinMart, Co.opmart, Aeon, Kingfood), else the receipt ba
   that store (use it once we know what a retailer's real QR opens).
 - These QRs are dense: they decode in every template at the default `scale=2`, but several fail at
   `scale=1`.
+- The composer's **Scanner** (next to Zoom) reads the QR / barcode under a draggable frame and
+  opens the link, for checking on a PC.
 
 ## Product catalog (xlsx)
 

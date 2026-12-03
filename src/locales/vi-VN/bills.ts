@@ -234,4 +234,13 @@ export const billsLocale = {
   'bills.form.validation.barcode.max': 'Nội dung mã vạch tối đa 80 ký tự',
   'bills.form.validation.barcode.ascii': 'Code 128 chỉ hỗ trợ ký tự ASCII (không dấu)',
   'theme.title': 'Giao diện',
+  'bills.scanner.toggle': 'Máy quét',
+  'bills.scanner.toggle.hint': 'Kéo máy quét lên mã QR hoặc mã vạch để đọc và mở',
+  'bills.scanner.frame': 'Máy quét, kéo lên một mã',
+  'bills.scanner.close': 'Đóng máy quét',
+  'bills.scanner.barcode': 'Mã vạch',
+  'bills.scanner.open': 'Mở liên kết',
+  'bills.scanner.copy': 'Sao chép',
+  'bills.scanner.copied': 'Đã sao chép',
+  'bills.scanner.hint': 'Kéo khung lên mã QR hoặc mã vạch',
 };

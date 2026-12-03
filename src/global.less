@@ -27,3 +27,41 @@ body {
 .ant-pro-setting-drawer-handle {
   display: none !important;
 }
+
+// Draggable code scanner over the bill preview: corner brackets + a sweeping line.
+.scanner-frame {
+  background-image: linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e),
+    linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e),
+    linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e),
+    linear-gradient(#0f766e, #0f766e), linear-gradient(#0f766e, #0f766e);
+  background-repeat: no-repeat;
+  background-size: 22px 4px, 4px 22px, 22px 4px, 4px 22px, 22px 4px, 4px 22px, 22px 4px, 4px 22px;
+  background-position: left top, left top, right top, right top, left bottom, left bottom,
+    right bottom, right bottom;
+}
+
+.scanner-line {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: scanner-sweep 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes scanner-sweep {
+  from {
+    top: 8px;
+  }
+  to {
+    top: calc(100% - 10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanner-line {
+    animation: none;
+    top: 50%;
+  }
+}

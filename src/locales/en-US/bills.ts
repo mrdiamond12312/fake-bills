@@ -233,4 +233,13 @@ export const billsLocale = {
   'bills.form.validation.barcode.max': 'Barcode content must be at most 80 characters',
   'bills.form.validation.barcode.ascii': 'Code 128 only supports plain ASCII (no accents)',
   'theme.title': 'Theme',
+  'bills.scanner.toggle': 'Scanner',
+  'bills.scanner.toggle.hint': 'Drag a scanner over the QR or barcode to read and open it',
+  'bills.scanner.frame': 'Scanner, drag it over a code',
+  'bills.scanner.close': 'Close scanner',
+  'bills.scanner.barcode': 'Barcode',
+  'bills.scanner.open': 'Open link',
+  'bills.scanner.copy': 'Copy',
+  'bills.scanner.copied': 'Copied',
+  'bills.scanner.hint': 'Drag the frame over the QR or barcode',
 };
