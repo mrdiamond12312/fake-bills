@@ -1,5 +1,5 @@
 import { randomSeed } from '@/components/Bills/helpers/random';
-import { getBillTemplate } from '@/components/Bills/registry';
+import { baseTemplateId, getBillTemplate } from '@/components/Bills/registry';
 import type { TBillData, TBillItem } from '@/components/Bills/types';
 import { DEFAULT_VAT_RATE, WATERMARK_LIMITS } from '@/const/bill';
 
@@ -48,7 +48,11 @@ export const normalizeBillData = (input: TDeepPartialBill = {}): TBillData => {
   }));
 
   return {
-    templateId: template.id,
+    // keep a copy's id so its cache stays separate; unknown ids fall back to the default
+    templateId:
+      input.templateId && baseTemplateId(input.templateId) === template.id
+        ? input.templateId
+        : template.id,
     store: { ...defaults.store, ...input.store, name: input.store?.name || defaults.store.name },
     transaction: {
       ...defaults.transaction,

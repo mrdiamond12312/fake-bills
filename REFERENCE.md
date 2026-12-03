@@ -166,7 +166,7 @@ type BillRenderRequest = {
   /** Unknown ids fall back to the default template. Live list: GET /api/bills/render?list=templates */
   templateId?:
     | 'winmart' | 'winmart-2026' | 'coopmart' | 'circle-k' | 'familymart' | 'aeon'
-    | 'aeon-citimart' | 'lotte-mart' | 'emart' | 'go-tops' | 'farmers-market';
+    | 'aeon-citimart' | 'lotte-mart' | 'emart' | 'go-tops' | 'farmers-market' | 'kingfood';
   store?: {
     /** Printed exactly as given. Empty → the template's fictional default */
     name?: string;

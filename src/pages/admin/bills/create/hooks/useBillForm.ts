@@ -9,9 +9,17 @@ import { calculateTotals } from '@/components/Bills/helpers/calc';
 import { generateBillCodes } from '@/components/Bills/helpers/codes';
 import { normalizeBillData, switchBillTemplate } from '@/components/Bills/helpers/normalize';
 import { randomSeed } from '@/components/Bills/helpers/random';
+import { baseTemplateId } from '@/components/Bills/registry';
 import { BILL_DRAFT_STORAGE_KEY, BILL_RENDER_API } from '@/const/bill';
 import { TBillFormFields } from '@/pages/admin/bills/create/helpers/billFormKeys';
 import { saveStoreLogo, withStoreLogo } from '@/pages/admin/bills/create/helpers/storeLogos';
+import {
+  createTemplateCopy,
+  deleteTemplateCopy,
+  readTemplateCopies,
+  saveTemplateCopyInfo,
+  withTemplateCopyInfo,
+} from '@/pages/admin/bills/create/helpers/templateCopies';
 import { useBillResolver } from '@/pages/admin/bills/create/hooks/useBillResolver';
 import { billFromQuery, billToQuery } from '@/utils/bill-query';
 import { readLocalStorage, removeLocalStorage, writeLocalStorage } from '@/utils/local-storage';
@@ -96,6 +104,7 @@ export const useBillForm = () => {
       );
       try {
         writeLocalStorage(BILL_DRAFT_STORAGE_KEY, deferred);
+        saveTemplateCopyInfo(normalizeBillData(deferred));
       } catch {
         // an uploaded logo can blow the quota; the draft just won't persist
       }
@@ -133,11 +142,37 @@ export const useBillForm = () => {
   const handleTemplateChange = useCallback(
     (templateId: string) => {
       methods.reset(
-        withStoreLogo(switchBillTemplate(normalizeBillData(methods.getValues()), templateId)),
+        withStoreLogo(
+          withTemplateCopyInfo(
+            switchBillTemplate(normalizeBillData(methods.getValues()), templateId),
+          ),
+        ),
       );
     },
     [methods],
   );
+
+  const [templateCopies, setTemplateCopies] = useState(readTemplateCopies);
+
+  /** Copy the active template with everything typed so far; the copy keeps its own logo. */
+  const handleCopyTemplate = useCallback(
+    (name: string) => {
+      try {
+        const copies = createTemplateCopy(normalizeBillData(methods.getValues()), name);
+        setTemplateCopies(copies);
+        methods.setValue('templateId', copies[copies.length - 1].id, { shouldDirty: true });
+      } catch (error: any) {
+        message.error(error?.message);
+      }
+    },
+    [methods],
+  );
+
+  const handleDeleteTemplateCopy = useCallback(() => {
+    const id = methods.getValues('templateId');
+    setTemplateCopies(deleteTemplateCopy(id));
+    handleTemplateChange(baseTemplateId(id));
+  }, [methods, handleTemplateChange]);
 
   const handleResetStore = useCallback(() => {
     const fresh = withStoreLogo(normalizeBillData({ templateId: methods.getValues('templateId') }));
@@ -292,6 +327,9 @@ export const useBillForm = () => {
     isExporting,
     isRendering,
     handleTemplateChange,
+    templateCopies,
+    handleCopyTemplate,
+    handleDeleteTemplateCopy,
     handleResetStore,
     handleResetAll,
     handleShuffleCodes,

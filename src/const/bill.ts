@@ -35,3 +35,6 @@ export const API_CLIENT_LANGUAGE_STORAGE_KEY = 'receipt-lab.api-client-language'
 
 /** templateId → logo the user set for that store, restored when they pick it again. */
 export const STORE_LOGO_STORAGE_KEY = 'receipt-lab.store-logos';
+
+/** The user's copies of templates (id `<baseId>~<suffix>`) with the store info they keep. */
+export const TEMPLATE_COPY_STORAGE_KEY = 'receipt-lab.template-copies';

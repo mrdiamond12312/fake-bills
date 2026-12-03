@@ -63,7 +63,9 @@ const LotteMart: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, t 
       <CharLine char="=" />
       {totals.lines.map((line) => (
         <Flex vertical key={line.index}>
-          <Text>{`${String(line.index + 1).padStart(3, '0')} ${vn(line.title).toUpperCase()}`}</Text>
+          <Text>{`${String(line.index + 1).padStart(3, '0')} ${vn(
+            line.title,
+          ).toUpperCase()}`}</Text>
           <Cells
             cells={[
               { text: ` ${line.barcode ?? ''}`, flex: 2 },
@@ -132,7 +134,8 @@ const LotteMart: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, t 
 export const lotteMartTemplate: TBillTemplate = {
   id: 'lotte-mart',
   name: 'Lotte Mart layout',
-  description: 'Hypermarket, unaccented mono, numbered lines with barcode row, barcode before policy',
+  description:
+    'Hypermarket, unaccented mono, numbered lines with barcode row, barcode before policy',
   printerStyle: 'Condensed thermal mono (Epson Font B)',
   component: LotteMart,
   fontId: FONT_ID.inconsolataCondensed,

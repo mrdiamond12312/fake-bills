@@ -12,6 +12,7 @@ import { emartTemplate } from '@/components/Bills/templates/Emart';
 import { familyMartTemplate } from '@/components/Bills/templates/FamilyMart';
 import { farmersMarketTemplate } from '@/components/Bills/templates/FarmersMarket';
 import { goTopsTemplate } from '@/components/Bills/templates/GoTops';
+import { kingfoodTemplate } from '@/components/Bills/templates/Kingfood';
 import { lotteMartTemplate } from '@/components/Bills/templates/LotteMart';
 import { winMartTemplate } from '@/components/Bills/templates/WinMart';
 import { winMart2026Template } from '@/components/Bills/templates/WinMart2026';
@@ -29,6 +30,7 @@ export const BILL_TEMPLATES: TBillTemplate[] = [
   winMart2026Template,
   familyMartTemplate,
   farmersMarketTemplate,
+  kingfoodTemplate,
 ];
 
 export const BILL_TEMPLATE_MAP: Record<string, TBillTemplate> = Object.fromEntries(
@@ -37,5 +39,8 @@ export const BILL_TEMPLATE_MAP: Record<string, TBillTemplate> = Object.fromEntri
 
 export const DEFAULT_TEMPLATE_ID = BILL_TEMPLATES[0].id;
 
+/** A user's copy of a template is `<baseId>~<suffix>`: same layout, its own cached info and logo. */
+export const baseTemplateId = (templateId = '') => templateId.split('~')[0];
+
 export const getBillTemplate = (templateId?: string) =>
-  BILL_TEMPLATE_MAP[templateId ?? ''] ?? BILL_TEMPLATE_MAP[DEFAULT_TEMPLATE_ID];
+  BILL_TEMPLATE_MAP[baseTemplateId(templateId)] ?? BILL_TEMPLATE_MAP[DEFAULT_TEMPLATE_ID];

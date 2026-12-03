@@ -9,7 +9,14 @@ import { formatDateTime } from '@/components/Bills/helpers/calc';
 export type TBillIdSource = 'cqt' | 'barcode';
 
 /** Retailer keys as the backend names them. */
-export type TOcrRetailer = 'aeon' | 'coopmart' | 'winmart' | 'emart' | 'lottemart' | 'go';
+export type TOcrRetailer =
+  | 'aeon'
+  | 'coopmart'
+  | 'winmart'
+  | 'emart'
+  | 'lottemart'
+  | 'go'
+  | 'kingfood';
 
 export type TBillIdCheck = { ok: boolean; reason?: string };
 
@@ -73,11 +80,15 @@ export const checkBillId = (
         : { ok: false, reason: '"660000" + 28–32 digits' };
     case 'aeon':
     case 'coopmart':
-    case 'winmart': {
+    case 'winmart':
+    case 'kingfood': {
       const match = billId.match(/^M1-(\d{2})-([A-ZА-Я0-9]{4,6})-(\d{8,12})$/);
       if (!match) return { ok: false, reason: 'M1-YY-<4–6 uppercase/digits>-<8–12 digits>' };
       if (!CQT_YEARS.includes(match[1])) {
-        return { ok: false, reason: `Year ${match[1]} not accepted (${CQT_YEARS.join(', ')} only)` };
+        return {
+          ok: false,
+          reason: `Year ${match[1]} not accepted (${CQT_YEARS.join(', ')} only)`,
+        };
       }
       return { ok: true };
     }
@@ -95,7 +106,9 @@ export const makeInvalidBillId = (retailer: TOcrRetailer, validId: string) => {
     case 'emart':
       return `0${shiftDays(validId.slice(1, 9), 3)}${validId.slice(9)}`;
     case 'lottemart':
-      return `${validId.slice(0, 3)}${shiftDays(`20${validId.slice(3, 9)}`, 3).slice(2)}${validId.slice(9)}`;
+      return `${validId.slice(0, 3)}${shiftDays(`20${validId.slice(3, 9)}`, 3).slice(
+        2,
+      )}${validId.slice(9)}`;
     case 'go':
       return `660001${validId.slice(6)}`;
     default:

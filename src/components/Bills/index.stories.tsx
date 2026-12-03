@@ -46,3 +46,4 @@ export const WinMart: TStory = { args: { templateId: 'winmart' } };
 export const WinMart2026: TStory = { args: { templateId: 'winmart-2026' } };
 export const FamilyMart: TStory = { args: { templateId: 'familymart' } };
 export const FarmersMarket: TStory = { args: { templateId: 'farmers-market' } };
+export const Kingfood: TStory = { args: { templateId: 'kingfood' } };

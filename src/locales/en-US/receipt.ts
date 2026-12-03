@@ -133,4 +133,9 @@ export const receiptLocale = {
   'receipt.amountToPay': 'Amount to pay',
   'receipt.invoiceAuthCode': 'Invoice auth code',
   'receipt.wrongInfoDisclaimer': 'We are not responsible for incorrect information.',
+  'receipt.address': 'Address',
+  'receipt.phoneAbbr': 'Tel',
+  'receipt.dateLongLine': 'Date {day}/{month}/{year} - Time: {time}',
+  'receipt.totalQtyShort': 'Total quantity',
+  'receipt.invoiceDiscount': 'Invoice discount',
 };

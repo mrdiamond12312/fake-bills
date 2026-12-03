@@ -134,4 +134,9 @@ export const receiptLocale = {
   'receipt.amountToPay': 'Tiền cần thanh toán',
   'receipt.invoiceAuthCode': 'Mã xác thực HĐ',
   'receipt.wrongInfoDisclaimer': 'Thông tin sai, xin miễn chịu trách nhiệm.',
+  'receipt.address': 'Địa chỉ',
+  'receipt.phoneAbbr': 'SĐT',
+  'receipt.dateLongLine': 'Ngày {day} tháng {month} năm {year} - Giờ: {time}',
+  'receipt.totalQtyShort': 'Tổng số lượng',
+  'receipt.invoiceDiscount': 'Giảm giá hóa đơn',
 };

@@ -65,6 +65,9 @@ const AdminBillCreate: React.FC = () => {
     isExporting,
     isRendering,
     handleTemplateChange,
+    templateCopies,
+    handleCopyTemplate,
+    handleDeleteTemplateCopy,
     handleResetStore,
     handleResetAll,
     handleShuffleCodes,
@@ -119,6 +122,9 @@ const AdminBillCreate: React.FC = () => {
                     <TemplatePicker
                       control={control}
                       onChange={handleTemplateChange}
+                      copies={templateCopies}
+                      onCopy={handleCopyTemplate}
+                      onDeleteCopy={handleDeleteTemplateCopy}
                       onResetStore={handleResetStore}
                     />
                   </Card>

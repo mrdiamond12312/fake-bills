@@ -97,7 +97,9 @@ export const RuleLine: React.FC<{ thick?: boolean; dashed?: boolean; className?:
   dashed,
   className,
 }) => (
+  // empty Flex is hidden by AntD (see Spacer), so force display back on
   <Flex
+    style={{ display: 'flex' }}
     className={classNames(
       'w-full my-1 border-0 border-t border-solid border-[#1c1c1c]',
       thick && 'border-t-2',

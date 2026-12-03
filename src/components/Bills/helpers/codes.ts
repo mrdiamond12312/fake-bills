@@ -2,7 +2,7 @@ import { toSVG } from 'bwip-js';
 
 import { formatDateTime } from '@/components/Bills/helpers/calc';
 import { createRandom } from '@/components/Bills/helpers/random';
-import { BILL_TEMPLATE_MAP } from '@/components/Bills/registry';
+import { BILL_TEMPLATE_MAP, baseTemplateId } from '@/components/Bills/registry';
 import type { TBillCodes, TBillData } from '@/components/Bills/types';
 
 const toBase64 = (text: string) =>
@@ -30,12 +30,14 @@ const randomTaxAuthorityCode = (
  * template's own receipt-number format (`barcodeValue`) when it has one. `transaction.billId`
  * overrides whichever of the two (Mã CQT or barcode) the template prints as the OCR `bill_id`.
  */
-export const generateBillCodes = (data: Pick<TBillData, 'display' | 'transaction' | 'templateId'>) => {
+export const generateBillCodes = (
+  data: Pick<TBillData, 'display' | 'transaction' | 'templateId'>,
+) => {
   const seed = data.display?.seed || 'receipt-lab';
   const random = createRandom(seed);
   // separate stream so adding codes never shifts the ones above for an existing seed
   const extraRandom = createRandom(`${seed}:codes`);
-  const template = BILL_TEMPLATE_MAP[data.templateId ?? ''];
+  const template = BILL_TEMPLATE_MAP[baseTemplateId(data.templateId)];
 
   const lookupCode = data.transaction?.lookupCode || random.alphanumeric(10);
   const randomQr = `https://einvoice.example.com/lookup?code=${lookupCode}&ref=${random.alphanumeric(
@@ -51,8 +53,7 @@ export const generateBillCodes = (data: Pick<TBillData, 'display' | 'transaction
   );
   const billIdSource = template?.billId?.source;
   const billIdOverride = data.transaction?.billId?.trim();
-  const taxAuthorityCode =
-    (billIdSource === 'cqt' && billIdOverride) || presetTaxAuthorityCode;
+  const taxAuthorityCode = (billIdSource === 'cqt' && billIdOverride) || presetTaxAuthorityCode;
 
   const qrSvgFor = (text: string) => toSVG({ bcid: 'qrcode', text, scale: 3, eclevel: 'M' } as any);
   const barcodeSvgFor = (text: string) =>

@@ -33,6 +33,9 @@ export const templatesLocale = {
   'bills.template.winmart-2026.name': 'WinMart 2026 layout',
   'bills.template.winmart-2026.description':
     'Minimart slip, QR beside the title, KM / T.Tiền columns, auth code in the note',
+  'bills.template.kingfood.name': 'Kingfoodmart layout',
+  'bills.template.kingfood.description':
+    'Mart slip, name over price / qty / total rows with dashed rules, struck old price',
   'bills.font.archivo-narrow': 'Arial Narrow',
   'bills.font.arimo': 'Arial / Helvetica',
   'bills.font.ibm-plex-mono': 'Courier-style slab mono',

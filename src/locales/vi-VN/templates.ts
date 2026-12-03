@@ -33,6 +33,9 @@ export const templatesLocale = {
   'bills.template.winmart-2026.name': 'Mẫu WinMart 2026',
   'bills.template.winmart-2026.description':
     'Phiếu siêu thị mini, QR cạnh tiêu đề, cột KM / T.Tiền, mã xác thực trong ghi chú',
+  'bills.template.kingfood.name': 'Mẫu Kingfoodmart',
+  'bills.template.kingfood.description':
+    'Phiếu siêu thị, tên hàng trên dòng giá / SL / thành tiền, kẻ nét đứt, giá cũ gạch ngang',
   'bills.font.archivo-narrow': 'Arial Narrow',
   'bills.font.arimo': 'Arial / Helvetica',
   'bills.font.ibm-plex-mono': 'Mono chân vuông kiểu Courier',

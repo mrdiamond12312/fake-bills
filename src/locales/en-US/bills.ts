@@ -129,6 +129,11 @@ export const billsLocale = {
   'bills.form.tax.priceIncludesVat': 'Unit prices already include VAT',
   'bills.form.tax.vatRate': 'VAT (%)',
   'bills.form.template.label': 'Store template',
+  'bills.form.template.copy':
+    'Save as a new template that keeps this store info and gets its own logo',
+  'bills.form.template.copy.title': 'Name the copy',
+  'bills.form.template.copyOf': 'Copy of {name}',
+  'bills.form.template.deleteCopy.confirm': 'Delete this copy and its saved logo?',
   'bills.form.template.resetStore': "Restore this template's default store info",
   'bills.form.transaction.amountPaid': 'Customer paid (empty = exact)',
   'bills.form.transaction.cashier': 'Cashier',
