@@ -56,6 +56,23 @@ export const formatMoney = (value: number, separator: ',' | '.' = ',') =>
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
+// Print the date/time exactly as written: any Z/offset is ignored, so host and user timezones never shift it.
+const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/;
+
+/** The written wall-clock (or local now) as a Date; read it with the getUTC* methods only. */
+export const toWallClock = (iso?: string) => {
+  const m = iso?.match(WALL_CLOCK);
+  if (m) {
+    const [year, month, day, hour = 0, minute = 0, second = 0] = m
+      .slice(1)
+      .map((v) => Number(v ?? 0));
+    const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+    if (!Number.isNaN(date.getTime())) return date;
+  }
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+};
+
 export const formatDateTime = (
   iso: string | undefined,
   pattern:
@@ -65,15 +82,14 @@ export const formatDateTime = (
     | 'DD-MM-YYYY HH:mm'
     | 'YYYYMMDDHHmmss',
 ) => {
-  const date = iso ? new Date(iso) : new Date();
-  const safe = Number.isNaN(date.getTime()) ? new Date() : date;
+  const safe = toWallClock(iso);
   const tokens: Record<string, string> = {
-    YYYY: String(safe.getFullYear()),
-    MM: pad(safe.getMonth() + 1),
-    DD: pad(safe.getDate()),
-    HH: pad(safe.getHours()),
-    mm: pad(safe.getMinutes()),
-    ss: pad(safe.getSeconds()),
+    YYYY: String(safe.getUTCFullYear()),
+    MM: pad(safe.getUTCMonth() + 1),
+    DD: pad(safe.getUTCDate()),
+    HH: pad(safe.getUTCHours()),
+    mm: pad(safe.getUTCMinutes()),
+    ss: pad(safe.getUTCSeconds()),
   };
   return pattern.replace(/YYYY|MM|DD|HH|mm|ss/g, (token) => tokens[token]);
 };
