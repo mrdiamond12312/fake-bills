@@ -64,7 +64,7 @@ Stack: UmiJS Max 4, React 18, Ant Design 5, Tailwind 3, react-hook-form + yup, r
     logoWidth?; logoAlign?: 'left'|'center'|'right'; showLogo?;
   };
   transaction: {
-    invoiceNo?; posNo?; cashier?; dateTime? /* ISO */; paymentMethod?;
+    invoiceNo?; posNo?; cashier?; dateTime? /* ISO, printed as written */; paymentMethod?;
     amountPaid?;                    // empty → exact total
     customerName?; memberCode?;
     lookupCode?;                    // goes into the random QR link (Circle K also prints it)
@@ -190,7 +190,7 @@ type BillRenderRequest = {
     invoiceNo?: string;
     posNo?: string;
     cashier?: string;
-    /** ISO 8601, e.g. '2026-10-20T10:03:00+07:00'. Default: now */
+    /** ISO 8601, e.g. '2026-10-20T10:03:00'. Printed exactly as written (any offset is ignored). Default: now */
     dateTime?: string;
     paymentMethod?: string;
     /** VND handed over. Empty → exactly the total */

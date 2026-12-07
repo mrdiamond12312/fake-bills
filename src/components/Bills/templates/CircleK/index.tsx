@@ -9,6 +9,7 @@ import { FONT_ID } from '@/components/Bills/fonts';
 import {
   formatDateTime,
   formatMoney,
+  toWallClock,
   stripDiacritics as vn,
 } from '@/components/Bills/helpers/calc';
 import {
@@ -31,9 +32,9 @@ const CircleK: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, t })
   // Prints "VIETNAMESE/ENGLISH" labels; English receipts drop the Vietnamese half.
   const bi = (key: Parameters<typeof t>[0], english: string) =>
     t.lang === 'vi' ? `${vn(t(key)).toUpperCase()}/${english}` : english;
-  const date = new Date(transaction.dateTime || Date.now());
-  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getDay()];
-  const month = date.toLocaleString('en-US', { month: 'short' });
+  const date = toWallClock(transaction.dateTime);
+  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][date.getUTCDay()];
+  const month = date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
 
   return (
     <Flex vertical>
@@ -53,10 +54,10 @@ const CircleK: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, t })
       }`}</Text>
       <Text>{`Store:${store.branch ?? ''}`}</Text>
       <Text>{`Receipt:${transaction.invoiceNo ?? ''}`}</Text>
-      <Text>{`Date:${weekday} ${String(date.getDate()).padStart(
+      <Text>{`Date:${weekday} ${String(date.getUTCDate()).padStart(
         2,
         '0',
-      )} ${month} ${date.getFullYear()} ${formatDateTime(
+      )} ${month} ${date.getUTCFullYear()} ${formatDateTime(
         transaction.dateTime,
         'DD/MM/YYYY HH:mm:ss',
       ).slice(11)}`}</Text>

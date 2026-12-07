@@ -1,3 +1,4 @@
+import { toWallClock } from '@/components/Bills/helpers/calc';
 import { randomSeed } from '@/components/Bills/helpers/random';
 import { baseTemplateId, getBillTemplate } from '@/components/Bills/registry';
 import type { TBillData, TBillItem } from '@/components/Bills/types';
@@ -56,7 +57,7 @@ export const normalizeBillData = (input: TDeepPartialBill = {}): TBillData => {
     store: { ...defaults.store, ...input.store, name: input.store?.name || defaults.store.name },
     transaction: {
       ...defaults.transaction,
-      dateTime: new Date().toISOString(),
+      dateTime: toWallClock().toISOString().slice(0, 19),
       ...input.transaction,
     },
     items,

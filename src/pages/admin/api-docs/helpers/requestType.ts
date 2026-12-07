@@ -58,7 +58,7 @@ type BillRenderRequest = {
     invoiceNo?: string;
     posNo?: string;
     cashier?: string;
-    /** ISO 8601, e.g. '2026-10-20T10:03:00+07:00'. Default: now */
+    /** ISO 8601, e.g. '2026-10-20T10:03:00'. Printed exactly as written (any offset is ignored). Default: now */
     dateTime?: string;
     paymentMethod?: string;
     /** VND handed over. Empty → exactly the total */
