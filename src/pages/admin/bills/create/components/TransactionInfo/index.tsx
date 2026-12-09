@@ -131,6 +131,11 @@ export const TransactionInfo: React.FC<{
               source:
                 source === 'cqt'
                   ? 'Mã CQT'
+                  : source === 'receipt'
+                  ? formatMessage({
+                      id: 'bills.form.billId.receipt',
+                      defaultMessage: 'receipt no.',
+                    })
                   : formatMessage({ id: 'bills.form.billId.barcode', defaultMessage: 'barcode' }),
             },
           )}

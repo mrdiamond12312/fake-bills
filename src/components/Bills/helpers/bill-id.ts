@@ -5,8 +5,11 @@
  */
 import { formatDateTime } from '@/components/Bills/helpers/calc';
 
-/** Where the template prints the value the OCR prompt extracts as `bill_id`. */
-export type TBillIdSource = 'cqt' | 'barcode';
+/**
+ * Where the template prints the value the OCR prompt extracts as `bill_id`: the Mã CQT, the
+ * receipt barcode number, or the printed receipt number (Mena: Số HĐ + date + time).
+ */
+export type TBillIdSource = 'cqt' | 'barcode' | 'receipt';
 
 /** Retailer keys as the backend names them. */
 export type TOcrRetailer =
@@ -16,7 +19,10 @@ export type TOcrRetailer =
   | 'emart'
   | 'lottemart'
   | 'go'
-  | 'kingfood';
+  | 'kingfood'
+  | 'finelife'
+  | 'mena'
+  | 'annamgourmet';
 
 export type TBillIdCheck = { ok: boolean; reason?: string };
 
@@ -78,10 +84,30 @@ export const checkBillId = (
       return /^660000\d{28,32}$/.test(billId)
         ? { ok: true }
         : { ok: false, reason: '"660000" + 28–32 digits' };
+    case 'mena': {
+      // Số HĐ + DDMMYYYY + HHmmss; the time must match the bill to the minute
+      const match = billId.match(/^(\d{4})(\d{8})(\d{6})$/);
+      if (!match) return { ok: false, reason: '4-digit Số HĐ + DDMMYYYY + HHmmss (18 digits)' };
+      const [, , ddmmyyyy, hhmmss] = match;
+      const dateCheck = dateGapReason(
+        `${ddmmyyyy.slice(4)}${ddmmyyyy.slice(2, 4)}${ddmmyyyy.slice(0, 2)}`,
+        billDate,
+      );
+      if (!dateCheck.ok) return dateCheck;
+      const billTime = formatDateTime(billDateTime, 'YYYYMMDDHHmmss').slice(8, 12);
+      return hhmmss.slice(0, 4) === billTime
+        ? { ok: true }
+        : { ok: false, reason: `Time in the ID ${hhmmss.slice(0, 4)} ≠ bill time ${billTime}` };
+    }
+    case 'annamgourmet':
+      return /^GSAP-AP\d{2}-\d{8}$/.test(billId)
+        ? { ok: true }
+        : { ok: false, reason: '"GSAP-AP" + 2 digits + "-" + 8 digits' };
     case 'aeon':
     case 'coopmart':
     case 'winmart':
-    case 'kingfood': {
+    case 'kingfood':
+    case 'finelife': {
       const match = billId.match(/^M1-(\d{2})-([A-ZА-Я0-9]{4,6})-(\d{8,12})$/);
       if (!match) return { ok: false, reason: 'M1-YY-<4–6 uppercase/digits>-<8–12 digits>' };
       if (!CQT_YEARS.includes(match[1])) {
@@ -99,7 +125,7 @@ export const checkBillId = (
 
 /**
  * A realistic ID that the backend rejects, made from a passing one: wrong year for Mã CQT,
- * a date 3 days off for date-carrying barcodes, a wrong prefix for GO! / Tops.
+ * a date 3 days off for date-carrying IDs, a wrong prefix for GO! / Tops, a digit short for An Nam.
  */
 export const makeInvalidBillId = (retailer: TOcrRetailer, validId: string) => {
   switch (retailer) {
@@ -111,6 +137,19 @@ export const makeInvalidBillId = (retailer: TOcrRetailer, validId: string) => {
       )}${validId.slice(9)}`;
     case 'go':
       return `660001${validId.slice(6)}`;
+    case 'mena': {
+      const ddmmyyyy = validId.slice(4, 12);
+      const shifted = shiftDays(
+        `${ddmmyyyy.slice(4)}${ddmmyyyy.slice(2, 4)}${ddmmyyyy.slice(0, 2)}`,
+        3,
+      );
+      return `${validId.slice(0, 4)}${shifted.slice(6)}${shifted.slice(4, 6)}${shifted.slice(
+        0,
+        4,
+      )}${validId.slice(12)}`;
+    }
+    case 'annamgourmet':
+      return validId.slice(0, -1);
     default:
       return validId.replace(/^M1-\d{2}-/, 'M1-24-');
   }

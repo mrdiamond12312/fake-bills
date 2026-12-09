@@ -148,6 +148,7 @@ export const billsLocale = {
     '# chữ số · A chữ hoa · a chữ thường · * chữ hoặc số · \\x giữ nguyên ký tự x. Để trống → mã ngẫu nhiên 12 ký tự.',
   'bills.form.transaction.billId': 'Mã hóa đơn ({source})',
   'bills.form.billId.barcode': 'mã vạch',
+  'bills.form.billId.receipt': 'số hóa đơn',
   'bills.form.billId.preset': 'mặc định',
   'bills.form.billId.passes': '✓ {id} hợp lệ với bộ kiểm tra mã hóa đơn OCR',
   'bills.form.billId.fails': '✗ {id} sẽ bị từ chối: {reason}',

@@ -146,6 +146,7 @@ export const billsLocale = {
     '# digit · A uppercase · a lowercase · * letter or digit · \\x literal x. Empty → random 12 characters.',
   'bills.form.transaction.billId': 'Bill ID ({source})',
   'bills.form.billId.barcode': 'barcode',
+  'bills.form.billId.receipt': 'receipt no.',
   'bills.form.billId.preset': 'preset',
   'bills.form.billId.passes': '✓ {id} passes the OCR bill ID check',
   'bills.form.billId.fails': '✗ {id} will be rejected: {reason}',

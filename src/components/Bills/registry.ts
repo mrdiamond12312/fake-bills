@@ -6,15 +6,18 @@
  */
 import { aeonTemplate } from '@/components/Bills/templates/Aeon';
 import { aeonCitimartTemplate } from '@/components/Bills/templates/AeonCitimart';
+import { anNamGourmetTemplate } from '@/components/Bills/templates/AnNamGourmet';
 import { circleKTemplate } from '@/components/Bills/templates/CircleK';
 import { coopmartTemplate } from '@/components/Bills/templates/Coopmart';
 import { emartTemplate } from '@/components/Bills/templates/Emart';
 import { familyMartTemplate } from '@/components/Bills/templates/FamilyMart';
 import { farmersMarketTemplate } from '@/components/Bills/templates/FarmersMarket';
+import { fineLifeTemplate } from '@/components/Bills/templates/FineLife';
 import { goTopsTemplate } from '@/components/Bills/templates/GoTops';
 import { kingfoodTemplate } from '@/components/Bills/templates/Kingfood';
 import { lotteMartTemplate } from '@/components/Bills/templates/LotteMart';
 import { lotteMartQrTemplate } from '@/components/Bills/templates/LotteMartQr';
+import { menaTemplate } from '@/components/Bills/templates/Mena';
 import { winMartTemplate } from '@/components/Bills/templates/WinMart';
 import { winMart2026Template } from '@/components/Bills/templates/WinMart2026';
 import type { TBillTemplate } from '@/components/Bills/types';
@@ -33,6 +36,9 @@ export const BILL_TEMPLATES: TBillTemplate[] = [
   familyMartTemplate,
   farmersMarketTemplate,
   kingfoodTemplate,
+  anNamGourmetTemplate,
+  menaTemplate,
+  fineLifeTemplate,
 ];
 
 export const BILL_TEMPLATE_MAP: Record<string, TBillTemplate> = Object.fromEntries(

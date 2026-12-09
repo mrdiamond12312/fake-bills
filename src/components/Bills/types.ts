@@ -197,7 +197,8 @@ export type TBillTemplate = {
   itemCode?: 'barcode' | 'artCode';
   /**
    * The receipt barcode number this store prints, built from the bill (store/POS/date/ticket).
-   * Used when `display.barcodeText` is empty; default: 20 random digits.
+   * Used when `display.barcodeText` is empty; default: 20 random digits. With `billId.source`
+   * 'receipt' it is instead the receipt number the bill prints as `bill_id` (codes.billId).
    */
   barcodeValue?: (data: TBillData, random: ReturnType<typeof createRandom>) => string;
   /**
