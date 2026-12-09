@@ -20,7 +20,7 @@ export const readTemplateCopies = () =>
 
 /** Store info without the logo (it can be a big data URL) and without the per-bill fields. */
 const copyInfo = (bill: TBillData): TTemplateCopy['info'] => ({
-  store: omit(bill.store, ['logoUrl', 'logoWidth', 'logoAlign', 'showLogo']),
+  store: omit(bill.store, ['logoUrl', 'logoWidth', 'logoCrop', 'logoAlign', 'showLogo']),
   transaction: omit(bill.transaction, ['dateTime', 'billId']),
   footerNote: bill.footerNote,
 });

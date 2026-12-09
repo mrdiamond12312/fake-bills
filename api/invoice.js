@@ -104436,7 +104436,7 @@ var require_row = __commonJS({
       }, [JSON.stringify(oriProp), screen]);
       return prop;
     }
-    var Row = /* @__PURE__ */ React.forwardRef((props, ref) => {
+    var Row2 = /* @__PURE__ */ React.forwardRef((props, ref) => {
       const {
         prefixCls: customizePrefixCls,
         justify,
@@ -104484,9 +104484,9 @@ var require_row = __commonJS({
       }), children)));
     });
     if (process.env.NODE_ENV !== "production") {
-      Row.displayName = "Row";
+      Row2.displayName = "Row";
     }
-    var _default = exports2.default = Row;
+    var _default = exports2.default = Row2;
   }
 });
 
@@ -113705,7 +113705,7 @@ var require_Row = __commonJS({
         })];
       });
     }
-    var Row = (props) => {
+    var Row2 = (props) => {
       const descContext = React.useContext(_DescriptionsContext.default);
       const {
         prefixCls,
@@ -113741,7 +113741,7 @@ var require_Row = __commonJS({
         showContent: true
       }, descContext)));
     };
-    var _default = exports2.default = Row;
+    var _default = exports2.default = Row2;
   }
 });
 
@@ -115812,7 +115812,7 @@ var require_flex = __commonJS({
       }
       return t;
     };
-    var Flex15 = /* @__PURE__ */ _react.default.forwardRef((props, ref) => {
+    var Flex19 = /* @__PURE__ */ _react.default.forwardRef((props, ref) => {
       const {
         prefixCls: customizePrefixCls,
         rootClassName,
@@ -115851,9 +115851,9 @@ var require_flex = __commonJS({
       }, (0, _omit.default)(othersProps, ["justify", "wrap", "align"])), children));
     });
     if (process.env.NODE_ENV !== "production") {
-      Flex15.displayName = "Flex";
+      Flex19.displayName = "Flex";
     }
-    var _default = exports2.default = Flex15;
+    var _default = exports2.default = Flex19;
   }
 });
 
@@ -160167,11 +160167,11 @@ var require_react_jsx_runtime_development = __commonJS({
             return jsxWithValidation(type, props, key, false);
           }
         }
-        var jsx16 = jsxWithValidationDynamic;
-        var jsxs15 = jsxWithValidationStatic;
+        var jsx20 = jsxWithValidationDynamic;
+        var jsxs19 = jsxWithValidationStatic;
         exports2.Fragment = REACT_FRAGMENT_TYPE;
-        exports2.jsx = jsx16;
-        exports2.jsxs = jsxs15;
+        exports2.jsx = jsx20;
+        exports2.jsxs = jsxs19;
       })();
     }
   }
@@ -161446,16 +161446,26 @@ var calculateTotals = (data) => {
 };
 var formatMoney = (value, separator = ",") => Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 var pad = (value) => String(value).padStart(2, "0");
+var WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/;
+var toWallClock = (iso) => {
+  const m = iso?.match(WALL_CLOCK);
+  if (m) {
+    const [year, month, day, hour = 0, minute = 0, second = 0] = m.slice(1).map((v) => Number(v ?? 0));
+    const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+    if (!Number.isNaN(date.getTime())) return date;
+  }
+  const now = /* @__PURE__ */ new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 6e4);
+};
 var formatDateTime = (iso, pattern) => {
-  const date = iso ? new Date(iso) : /* @__PURE__ */ new Date();
-  const safe = Number.isNaN(date.getTime()) ? /* @__PURE__ */ new Date() : date;
+  const safe = toWallClock(iso);
   const tokens = {
-    YYYY: String(safe.getFullYear()),
-    MM: pad(safe.getMonth() + 1),
-    DD: pad(safe.getDate()),
-    HH: pad(safe.getHours()),
-    mm: pad(safe.getMinutes()),
-    ss: pad(safe.getSeconds())
+    YYYY: String(safe.getUTCFullYear()),
+    MM: pad(safe.getUTCMonth() + 1),
+    DD: pad(safe.getUTCDate()),
+    HH: pad(safe.getUTCHours()),
+    mm: pad(safe.getUTCMinutes()),
+    ss: pad(safe.getUTCSeconds())
   };
   return pattern.replace(/YYYY|MM|DD|HH|mm|ss/g, (token) => tokens[token]);
 };
@@ -161599,12 +161609,49 @@ var browserSafeSrc = (src) => {
 var Logo = ({ store, fallback, defaultWidth = 180, defaultAlign = "center", inline }) => {
   if (store.showLogo === false) return null;
   const width = store.logoWidth ?? defaultWidth;
+  const crop = store.logoCrop;
+  const [x2, y, cropW, cropH, aspect] = [
+    crop?.x,
+    crop?.y,
+    crop?.width,
+    crop?.height,
+    crop?.aspect
+  ].map(Number);
+  const cropped = [x2, y, cropW, cropH, aspect].every(Number.isFinite) && cropW > 0 && cropH > 0 && aspect > 0;
+  const boxH = cropped ? Math.min(width / aspect, width) : 0;
+  const boxW = boxH * aspect;
+  const imgW = boxW * 100 / cropW;
+  const imgH = boxH * 100 / cropH;
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     import_antd.Flex,
     {
       justify: justifyOf(store.logoAlign ?? defaultAlign),
       className: inline ? "shrink-0" : "w-full mb-1.5",
-      children: store.logoUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      children: store.logoUrl && cropped ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        import_antd.Flex,
+        {
+          className: "shrink-0 overflow-hidden",
+          style: { position: "relative", width: boxW, height: boxH },
+          children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            import_antd.Image,
+            {
+              src: browserSafeSrc(store.logoUrl),
+              width: imgW,
+              height: imgH,
+              preview: false,
+              rootClassName: "shrink-0",
+              style: {
+                position: "absolute",
+                width: imgW,
+                height: imgH,
+                left: -x2 * imgW / 100,
+                top: -y * imgH / 100,
+                objectFit: "fill"
+              }
+            }
+          )
+        }
+      ) : store.logoUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
         import_antd.Image,
         {
           src: browserSafeSrc(store.logoUrl),
@@ -161971,42 +162018,678 @@ var aeonCitimartTemplate = {
   }
 };
 
-// src/components/Bills/templates/CircleK/index.tsx
+// src/components/Bills/templates/AnNamGourmet/index.tsx
 var import_antd4 = __toESM(require_lib49());
+
+// src/locales/en-US/receipt.ts
+var receiptLocale = {
+  "receipt.bill": "Receipt",
+  "receipt.salesInvoice": "Sales receipt",
+  "receipt.retailInvoice": "Retail invoice",
+  "receipt.purchaseSlip": "Purchase receipt",
+  "receipt.supermarketOrder": "Supermarket order",
+  "receipt.description": "Description",
+  "receipt.product": "Product",
+  "receipt.productName": "Item",
+  "receipt.productNameLong": "Product name",
+  "receipt.productCode": "Item code",
+  "receipt.itemPrice": "Item/price",
+  "receipt.quantity": "Quantity",
+  "receipt.qty": "Qty",
+  "receipt.unitPrice": "Unit price",
+  "receipt.price": "Price",
+  "receipt.amount": "Amount",
+  "receipt.amountShort": "Amount",
+  "receipt.money": "Amount",
+  "receipt.promo": "Disc.",
+  "receipt.total": "Total",
+  "receipt.totalAmount": "Total",
+  "receipt.subtotal": "Subtotal",
+  "receipt.totalWithTax": "Total incl. tax",
+  "receipt.totalBeforeTax": "Total before tax",
+  "receipt.netValue": "Net of tax",
+  "receipt.tax": "Tax",
+  "receipt.vatIncludedRate": "Incl. VAT {rate}%",
+  "receipt.vatIncludedAmount": "(VAT {rate}% included: {amount})",
+  "receipt.vatInRate": "of which VAT {rate}%",
+  "receipt.pricesIncludeVat": "Prices include VAT",
+  "receipt.totalDiscount": "Total discount",
+  "receipt.discount": "Discount",
+  "receipt.totalBeforeDiscount": "Total before discount",
+  "receipt.amountDue": "Amount due",
+  "receipt.amountToReceive": "Amount due",
+  "receipt.totalPayment": "Total payment",
+  "receipt.cash": "Cash",
+  "receipt.customerPaid": "Paid",
+  "receipt.amountReceived": "Amount received",
+  "receipt.change": "Change",
+  "receipt.changeShort": "Change",
+  "receipt.changeCash": "Change ({method})",
+  "receipt.paymentMethod": "Payment method",
+  "receipt.cashier": "Cashier",
+  "receipt.staff": "Staff",
+  "receipt.counter": "Counter",
+  "receipt.date": "Date",
+  "receipt.time": "Time",
+  "receipt.invoiceNo": "Receipt no.",
+  "receipt.invoiceNoLong": "Receipt no.",
+  "receipt.transactionNo": "Transaction no.",
+  "receipt.transactionCode": "Txn code",
+  "receipt.taxCode": "Tax code",
+  "receipt.phone": "Tel",
+  "receipt.salesLocation": "Location",
+  "receipt.customer": "Customer",
+  "receipt.customerShort": "Customer",
+  "receipt.walkIn": "Walk-in customer",
+  "receipt.memberName": "Member",
+  "receipt.memberCard": "Member card",
+  "receipt.memberId": "Member ID",
+  "receipt.cardNo": "Card no.",
+  "receipt.points": "Points",
+  "receipt.currentPoints": "Current points",
+  "receipt.pointsUsed": "Points used",
+  "receipt.pointsNote": "(Points at time of printing)",
+  "receipt.loyalty": "Loyalty member",
+  "receipt.fullName": "Name",
+  "receipt.itemCount": "Number of items",
+  "receipt.totalQuantity": "Total quantity",
+  "receipt.totalItems": "Total items",
+  "receipt.thanks": "Thank you",
+  "receipt.thanksShort": "Thank you for shopping!",
+  "receipt.lookupCode": "Lookup code",
+  "receipt.trackingCode": "Tracking code",
+  "receipt.scanQrInvoice": "Scan the QR code above\nto request an e-invoice",
+  "receipt.scanQrInvoiceSide": "Scan the QR or visit {site} within 60 minutes for an invoice.",
+  "receipt.scanQrVat": "This receipt can be exchanged for a VAT invoice within 2 hours of payment. Please scan the QR code to request it",
+  "receipt.productCodeShort": "Item code",
+  "receipt.unitPriceShort": "Price",
+  "receipt.amountTendered": "Tendered",
+  "receipt.amountCollected": "Amount received",
+  "receipt.changeReturned": "Change",
+  "receipt.itemLines": "Lines",
+  "receipt.soldQty": "Total qty",
+  "receipt.memberSavings": "Save more with a membership card",
+  "receipt.scanQrFanpage": "Scan the QR code and visit our Fanpage for the latest promotions",
+  "receipt.scanQrFeedback": "Please share your feedback by scanning the QR code",
+  "receipt.scanQrInvoiceSite": "To get a VAT invoice, scan the QR code to visit {site} and fill in your details on the day of purchase",
+  "receipt.updateInvoiceInfo": "To update invoice information, please visit: {site}",
+  "receipt.saleDate": "Sale date",
+  "receipt.printDate": "Printed",
+  "receipt.feedbackHotline": "Feedback hotline",
+  "receipt.openingHours": "Opening hours",
+  "receipt.taxable": "Taxable amount",
+  "receipt.vatAmount": "Value added tax",
+  "receipt.totalTax": "Total tax",
+  "receipt.store": "Store",
+  "receipt.terminal": "Terminal",
+  "receipt.itemsQty": "Qty",
+  "receipt.cardHolder": "Cardholder",
+  "receipt.change.due": "Change due",
+  "receipt.website": "Website",
+  "receipt.percentOf": "% of",
+  "receipt.phoneLong": "Tel",
+  "receipt.memberNo": "Member No",
+  "receipt.ticket": "Ticket",
+  "receipt.unitDefault": "pc",
+  "receipt.tel": "Tel",
+  "receipt.pointsStar": "Points(*)",
+  "receipt.memberCardLong": "Member card",
+  "receipt.phoneFull": "Phone",
+  "receipt.pointSave": "*** POINT SAVE ***",
+  "receipt.memberCode": "Member no.",
+  "receipt.taxAuthorityCode": "Tax auth. code",
+  "receipt.invoiceCode": "Receipt code",
+  "receipt.totalQtyTotal": "Qty/Total",
+  "receipt.totalDiscountShort": "Total discount",
+  "receipt.dateTimeLine": "Date: {date} - Time: {time}",
+  "receipt.descriptionBilingual": "Description",
+  "receipt.totalVnd": "Total VND",
+  "receipt.vatRateOf": "{rate} % of {base}",
+  "receipt.goods": "Item",
+  "receipt.totalGoods": "Goods total",
+  "receipt.amountToPay": "Amount to pay",
+  "receipt.invoiceAuthCode": "Invoice auth code",
+  "receipt.wrongInfoDisclaimer": "We are not responsible for incorrect information.",
+  "receipt.address": "Address",
+  "receipt.phoneAbbr": "Tel",
+  "receipt.dateLongLine": "Date {day}/{month}/{year} - Time: {time}",
+  "receipt.totalQtyShort": "Total quantity",
+  "receipt.invoiceDiscount": "Invoice discount",
+  "receipt.invoiceDetails": "Invoice details",
+  "receipt.receiptCode": "Receipt code",
+  "receipt.samplePageNotice": "Sample page for OCR testing. Not valid for payment or invoicing.",
+  "receipt.vatInvoiceUnavailable": "Sample page: VAT invoices cannot be issued.",
+  "receipt.offerDiscount": "Offer disc",
+  "receipt.thanksAtStore": "Thank you for shopping at {store}.",
+  "receipt.invoiceValue": "Invoice total",
+  "receipt.honoredToServe": "It is our pleasure to serve you",
+  "receipt.customerInfo": "Customer information",
+  "receipt.thanksSeeYou": "Thank you! See you again",
+  "receipt.invoiceSameDay": "VAT invoice available on the day of purchase",
+  "receipt.paymentSlip": "Payment slip",
+  "receipt.originalPrice": "Original price",
+  "receipt.loyaltyInfo": "Loyalty member information",
+  "receipt.confirmCode": "Confirmation code",
+  "receipt.hotline": "Hotline",
+  "receipt.paymentVoucher": "Payment slip",
+  "receipt.docNo": "Doc no",
+  "receipt.docDate": "Doc date",
+  "receipt.employee": "Staff",
+  "receipt.salePrice": "Price",
+  "receipt.payment": "Payment",
+  "receipt.rounded": "(Rounded)",
+  "receipt.invoiceShort": "Inv",
+  "receipt.salesStaff": "Staff",
+  "receipt.totalPaymentAmount": "Total payment",
+  "receipt.totalCustomerPaid": "Customer paid",
+  "receipt.totalChange": "Change",
+  "receipt.referenceNo": "Reference no",
+  "receipt.invoiceSameDayBilingual": "Tax invoice will be issued within the same day",
+  "receipt.thanksAndSeeYou": "Thank you and see you again"
+};
+
+// src/locales/vi-VN/receipt.ts
+var receiptLocale2 = {
+  "receipt.bill": "Phi\u1EBFu t\xEDnh ti\u1EC1n",
+  "receipt.salesInvoice": "H\xF3a \u0111\u01A1n b\xE1n h\xE0ng",
+  "receipt.retailInvoice": "H\xF3a \u0111\u01A1n b\xE1n l\u1EBB",
+  "receipt.purchaseSlip": "Phi\u1EBFu mua h\xE0ng",
+  "receipt.supermarketOrder": "\u0110\u01A1n h\xE0ng si\xEAu th\u1ECB",
+  "receipt.description": "M\xF4 t\u1EA3",
+  "receipt.product": "S\u1EA3n ph\u1EA9m",
+  "receipt.productName": "T\xEAn h\xE0ng",
+  "receipt.productNameLong": "T\xEAn s\u1EA3n ph\u1EA9m",
+  "receipt.productCode": "M\xE3 h\xE0ng",
+  "receipt.itemPrice": "M\u1EB7t h\xE0ng/gi\xE1",
+  "receipt.quantity": "S\u1ED1 l\u01B0\u1EE3ng",
+  "receipt.qty": "SL",
+  "receipt.unitPrice": "\u0110\u01A1n gi\xE1",
+  "receipt.price": "Gi\xE1",
+  "receipt.amount": "Th\xE0nh ti\u1EC1n",
+  "receipt.amountShort": "T.Ti\u1EC1n",
+  "receipt.money": "S\u1ED1 ti\u1EC1n",
+  "receipt.promo": "KM",
+  "receipt.total": "T\u1ED5ng c\u1ED9ng",
+  "receipt.totalAmount": "T\u1ED5ng ti\u1EC1n",
+  "receipt.subtotal": "T\u1ED5ng s\u1ED1",
+  "receipt.totalWithTax": "T\u1ED5ng ti\u1EC1n c\xF3 thu\u1EBF",
+  "receipt.totalBeforeTax": "T\u1ED5ng ti\u1EC1n ch\u01B0a thu\u1EBF",
+  "receipt.netValue": "G.tr\u1ECB ch\u01B0a thu\u1EBF",
+  "receipt.tax": "Ti\u1EC1n thu\u1EBF",
+  "receipt.vatIncludedRate": "Bao g\u1ED3m thu\u1EBF GTGT {rate}%",
+  "receipt.vatIncludedAmount": "(\u0110\xE3 bao g\u1ED3m VAT {rate}%: {amount})",
+  "receipt.vatInRate": "Trong \u0111\xF3 VAT {rate}%",
+  "receipt.pricesIncludeVat": "Gi\xE1 tr\xEAn \u0111\xE3 bao g\u1ED3m thu\u1EBF GTGT",
+  "receipt.totalDiscount": "T\u1ED5ng ti\u1EC1n gi\u1EA3m gi\xE1",
+  "receipt.discount": "Chi\u1EBFt kh\u1EA5u",
+  "receipt.totalBeforeDiscount": "T\u1ED5ng ti\u1EC1n tr\u01B0\u1EDBc chi\u1EBFt kh\u1EA5u",
+  "receipt.amountDue": "T\u1ED5ng th\xE0nh ti\u1EC1n ph\u1EA3i thanh to\xE1n",
+  "receipt.amountToReceive": "S\u1ED1 ti\u1EC1n s\u1EBD nh\u1EADn",
+  "receipt.totalPayment": "T\u1ED5ng thanh to\xE1n",
+  "receipt.cash": "Ti\u1EC1n m\u1EB7t",
+  "receipt.customerPaid": "Kh\xE1ch tr\u1EA3",
+  "receipt.amountReceived": "T\u1ED5ng ti\u1EC1n thu c\u1EE7a qu\xFD kh\xE1ch",
+  "receipt.change": "Ti\u1EC1n th\u1ED1i l\u1EA1i",
+  "receipt.changeShort": "Ti\u1EC1n th\u1EEBa",
+  "receipt.changeCash": "Tr\u1EA3 l\u1EA1i ({method})",
+  "receipt.paymentMethod": "Ph\u01B0\u01A1ng th\u1EE9c thanh to\xE1n",
+  "receipt.cashier": "Thu ng\xE2n",
+  "receipt.staff": "NV",
+  "receipt.counter": "Qu\u1EA7y",
+  "receipt.date": "Ng\xE0y",
+  "receipt.time": "Gi\u1EDD",
+  "receipt.invoiceNo": "S\u1ED1 H\u0110",
+  "receipt.invoiceNoLong": "S\u1ED1 h\xF3a \u0111\u01A1n",
+  "receipt.transactionNo": "S\u1ED1 giao d\u1ECBch",
+  "receipt.transactionCode": "M\xE3 GD",
+  "receipt.taxCode": "M\xE3 s\u1ED1 thu\u1EBF",
+  "receipt.phone": "\u0110T",
+  "receipt.salesLocation": "\u0110\u1ECBa \u0111i\u1EC3m b\xE1n",
+  "receipt.customer": "Kh\xE1ch h\xE0ng",
+  "receipt.customerShort": "Kh\xE1ch",
+  "receipt.walkIn": "Kh\xE1ch l\u1EBB",
+  "receipt.memberName": "T\xEAn th\xE0nh vi\xEAn",
+  "receipt.memberCard": "M\xE3 th\u1EBB th\xE0nh vi\xEAn",
+  "receipt.memberId": "M\xE3 th\xE0nh vi\xEAn",
+  "receipt.cardNo": "S\u1ED1 th\u1EBB",
+  "receipt.points": "\u0110i\u1EC3m t\xEDch l\u0169y",
+  "receipt.currentPoints": "\u0110i\u1EC3m t\xEDch l\u0169y hi\u1EC7n t\u1EA1i",
+  "receipt.pointsUsed": "\u0110i\u1EC3m thanh to\xE1n trong giao d\u1ECBch",
+  "receipt.pointsNote": "(S\u1ED1 \u0111i\u1EC3m th\u1EC3 hi\u1EC7n t\u1EA1i th\u1EDDi \u0111i\u1EC3m in bill)",
+  "receipt.loyalty": "Th\xF4ng tin kh\xE1ch h\xE0ng th\xE2n thi\u1EBFt",
+  "receipt.fullName": "H\u1ECD t\xEAn",
+  "receipt.itemCount": "S\u1ED1 l\u01B0\u1EE3ng m\u1EB7t h\xE0ng",
+  "receipt.totalQuantity": "T\u1ED5ng s\u1ED1 l\u01B0\u1EE3ng h\xE0ng",
+  "receipt.totalItems": "T\u1ED5ng s\u1ED1 h\xE0ng S\u1ED1 l\u01B0\u1EE3ng",
+  "receipt.thanks": "C\u1EA3m \u01A1n Qu\xFD kh\xE1ch",
+  "receipt.thanksShort": "Xin c\u1EA3m \u01A1n qu\xFD kh\xE1ch!",
+  "receipt.lookupCode": "M\xE3 tra c\u1EE9u",
+  "receipt.trackingCode": "M\xE3 tra c\u1EE9u/Tracking code",
+  "receipt.scanQrInvoice": "\u0110\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n \u0111i\u1EC7n t\u1EED\nvui l\xF2ng qu\xE9t QR code ph\xEDa tr\xEAn",
+  "receipt.scanQrInvoiceSide": "Qu\xE9t QR \u0111\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n ho\u1EB7c truy c\u1EADp {site} trong 60 ph\xFAt.",
+  "receipt.scanQrVat": "Phi\u1EBFu n\xE0y c\xF3 gi\xE1 tr\u1ECB xu\u1EA5t h\xF3a \u0111\u01A1n GTGT trong v\xF2ng 02 gi\u1EDD k\u1EC3 t\u1EEB th\u1EDDi \u0111i\u1EC3m thanh to\xE1n. Qu\xFD kh\xE1ch vui l\xF2ng qu\xE9t m\xE3 QR \u0111\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n GTGT",
+  "receipt.productCodeShort": "M\xE3 sp",
+  "receipt.unitPriceShort": "\u0110gi\xE1",
+  "receipt.amountTendered": "Ti\u1EC1n nh\u1EADn",
+  "receipt.amountCollected": "S\u1ED1 ti\u1EC1n \u0111\xE3 nh\u1EADn",
+  "receipt.changeReturned": "Ti\u1EC1n tr\u1EA3 l\u1EA1i",
+  "receipt.itemLines": "Ts\u1ED1 m\u1EB7t/h",
+  "receipt.soldQty": "T\u1ED5ng sl bh\xE0ng",
+  "receipt.memberSavings": "Ti\u1EBFt ki\u1EC7m h\u01A1n khi s\u1EED d\u1EE5ng th\u1EBB th\xE0nh vi\xEAn",
+  "receipt.scanQrFanpage": "Qu\xE9t QR code v\xE0 gh\xE9 Fanpage \u0111\u1EC3 bi\u1EBFt th\xEAm th\xF4ng tin khuy\u1EBFn m\xE3i",
+  "receipt.scanQrFeedback": "Vui l\xF2ng qu\xE9t m\xE3 QR \u0111\u1EC3 chia s\u1EBB \xFD ki\u1EBFn c\u1EE7a b\u1EA1n",
+  "receipt.scanQrInvoiceSite": "\u0110\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n VAT, vui l\xF2ng qu\xE9t QR code \u0111\u1EC3 truy c\u1EADp {site} v\xE0 \u0111i\u1EC1n th\xF4ng tin trong ng\xE0y mua h\xE0ng",
+  "receipt.updateInvoiceInfo": "\u0110\u1EC3 c\u1EADp nh\u1EADt th\xF4ng tin xu\u1EA5t h\xF3a \u0111\u01A1n, qu\xFD kh\xE1ch vui l\xF2ng truy c\u1EADp: {site}",
+  "receipt.saleDate": "Ng\xE0y b\xE1n",
+  "receipt.printDate": "Ng\xE0y in",
+  "receipt.feedbackHotline": "T\u1ED5ng \u0111\xE0i g\xF3p \xFD/ khi\u1EBFu n\u1EA1i",
+  "receipt.openingHours": "Gi\u1EDD m\u1EDF c\u1EEDa",
+  "receipt.taxable": "S\u1ED1 ti\u1EC1n h\u1EA1ng m\u1EE5c \u0111\xE1nh thu\u1EBF",
+  "receipt.vatAmount": "Thu\u1EBF gi\xE1 tr\u1ECB gia t\u0103ng",
+  "receipt.totalTax": "T\u1ED5ng s\u1ED1 thu\u1EBF",
+  "receipt.store": "C\u1EEDa h\xE0ng",
+  "receipt.terminal": "M\xE1y",
+  "receipt.itemsQty": "S\u1ED1 l\u01B0\u1EE3ng",
+  "receipt.cardHolder": "T\xEAn kh\xE1ch",
+  "receipt.change.due": "Ti\u1EC1n th\u1ED1i",
+  "receipt.website": "Website",
+  "receipt.percentOf": "%c\u1EE7a",
+  "receipt.phoneLong": "S\u1ED1 \u0110T",
+  "receipt.memberNo": "The 1 No",
+  "receipt.ticket": "Ticket",
+  "receipt.unitDefault": "C\xE1i",
+  "receipt.tel": "Tel",
+  "receipt.pointsStar": "\u0110i\u1EC3m t\xEDch l\u0169y(*)",
+  "receipt.memberCardLong": "M\xE3 th\u1EBB H\u1ED9i vi\xEAn",
+  "receipt.phoneFull": "\u0110i\u1EC7n tho\u1EA1i",
+  "receipt.pointSave": "*** POINT SAVE ***",
+  "receipt.memberCode": "M\xE3 s\u1ED1",
+  "receipt.taxAuthorityCode": "M\xE3 CQT",
+  "receipt.invoiceCode": "M\xE3 H\u0110",
+  "receipt.totalQtyTotal": "T\u1ED5ng s\u1ED1/T\u1ED5ng c\u1ED9ng",
+  "receipt.totalDiscountShort": "T\u1ED5ng chi\u1EBFt kh\u1EA5u",
+  "receipt.dateTimeLine": "Ng\xE0y: {date} - Gi\u1EDD: {time}",
+  "receipt.descriptionBilingual": "Description",
+  "receipt.totalVnd": "T\u1ED5ng c\u1ED9ng VND",
+  "receipt.vatRateOf": "{rate} % c\u1EE7a {base}",
+  "receipt.goods": "M\u1EB7t h\xE0ng",
+  "receipt.totalGoods": "T\u1ED5ng ti\u1EC1n h\xE0ng",
+  "receipt.amountToPay": "Ti\u1EC1n c\u1EA7n thanh to\xE1n",
+  "receipt.invoiceAuthCode": "M\xE3 x\xE1c th\u1EF1c H\u0110",
+  "receipt.wrongInfoDisclaimer": "Th\xF4ng tin sai, xin mi\u1EC5n ch\u1ECBu tr\xE1ch nhi\u1EC7m.",
+  "receipt.address": "\u0110\u1ECBa ch\u1EC9",
+  "receipt.phoneAbbr": "S\u0110T",
+  "receipt.dateLongLine": "Ng\xE0y {day} th\xE1ng {month} n\u0103m {year} - Gi\u1EDD: {time}",
+  "receipt.totalQtyShort": "T\u1ED5ng s\u1ED1 l\u01B0\u1EE3ng",
+  "receipt.invoiceDiscount": "Gi\u1EA3m gi\xE1 h\xF3a \u0111\u01A1n",
+  "receipt.invoiceDetails": "Chi ti\u1EBFt h\xF3a \u0111\u01A1n",
+  "receipt.receiptCode": "M\xE3 phi\u1EBFu",
+  "receipt.samplePageNotice": "Trang m\u1EABu d\xF9ng \u0111\u1EC3 ki\u1EC3m th\u1EED OCR, kh\xF4ng c\xF3 gi\xE1 tr\u1ECB thanh to\xE1n hay xu\u1EA5t h\xF3a \u0111\u01A1n.",
+  "receipt.vatInvoiceUnavailable": "Trang m\u1EABu: kh\xF4ng xu\u1EA5t \u0111\u01B0\u1EE3c h\xF3a \u0111\u01A1n GTGT.",
+  "receipt.offerDiscount": "Gi\u1EA3m gi\xE1 KM",
+  "receipt.thanksAtStore": "C\u1EA3m \u01A1n qu\xFD kh\xE1ch \u0111\xE3 mua s\u1EAFm t\u1EA1i {store}.",
+  "receipt.invoiceValue": "T\u1ED5ng gi\xE1 tr\u1ECB h\xF3a \u0111\u01A1n",
+  "receipt.honoredToServe": "R\u1EA5t h\xE2n h\u1EA1nh \u0111\u01B0\u1EE3c ph\u1EE5c v\u1EE5 qu\xFD kh\xE1ch",
+  "receipt.customerInfo": "Th\xF4ng tin kh\xE1ch h\xE0ng",
+  "receipt.thanksSeeYou": "C\u1EA3m \u01A1n qu\xFD kh\xE1ch! H\u1EB9n g\u1EB7p l\u1EA1i",
+  "receipt.invoiceSameDay": "Phi\u1EBFu c\xF3 gi\xE1 tr\u1ECB xu\u1EA5t h\xF3a \u0111\u01A1n trong ng\xE0y",
+  "receipt.paymentSlip": "Phi\u1EBFu t\xEDnh ti\u1EC1n",
+  "receipt.originalPrice": "Gi\xE1 g\u1ED1c",
+  "receipt.loyaltyInfo": "Th\xF4ng tin kh\xE1ch h\xE0ng th\xE2n thi\u1EBFt",
+  "receipt.confirmCode": "M\xE3 x\xE1c nh\u1EADn",
+  "receipt.hotline": "Hotline",
+  "receipt.paymentVoucher": "Phi\u1EBFu thanh to\xE1n",
+  "receipt.docNo": "S\u1ED1 CT",
+  "receipt.docDate": "Ng\xE0y CT",
+  "receipt.employee": "Nh\xE2n vi\xEAn",
+  "receipt.salePrice": "Gi\xE1 b\xE1n",
+  "receipt.payment": "Thanh to\xE1n",
+  "receipt.rounded": "(\u0110\xE3 l\xE0m tr\xF2n)",
+  "receipt.invoiceShort": "H\u0110",
+  "receipt.salesStaff": "NVBH",
+  "receipt.totalPaymentAmount": "T\u1ED5ng ti\u1EC1n thanh to\xE1n",
+  "receipt.totalCustomerPaid": "T\u1ED5ng ti\u1EC1n kh\xE1ch tr\u1EA3",
+  "receipt.totalChange": "T\u1ED5ng ti\u1EC1n tr\u1EA3 l\u1EA1i",
+  "receipt.referenceNo": "S\u1ED1 tham chi\u1EBFu",
+  "receipt.invoiceSameDayBilingual": "Ch\u1EC9 xu\u1EA5t h\xF3a \u0111\u01A1n trong ng\xE0y\nTax Invoice will be issued within same day",
+  "receipt.thanksAndSeeYou": "C\u1EA3m \u01A1n qu\xFD kh\xE1ch v\xE0 h\u1EB9n g\u1EB7p l\u1EA1i"
+};
+
+// src/components/Bills/helpers/receipt-text.ts
+var DICTIONARIES = { vi: receiptLocale2, en: receiptLocale };
+var createReceiptT = (lang = "vi") => {
+  const dictionary = DICTIONARIES[lang] ?? receiptLocale2;
+  const t = ((key, values) => (dictionary[key] ?? receiptLocale2[key] ?? key).replace(
+    /\{(\w+)\}/g,
+    (_, name) => values?.[name] === void 0 ? `{${name}}` : String(values[name])
+  ));
+  t.lang = lang;
+  return t;
+};
+
+// src/components/Bills/templates/AnNamGourmet/index.tsx
 var import_jsx_runtime4 = __toESM(require_jsx_runtime());
+var en = createReceiptT("en");
+var dotted = (label) => `${label.padEnd(12, ".")}: `;
+var AnNamGourmet = ({ data, totals, codes, font }) => {
+  const { store, transaction, display } = data;
+  const s = font.size;
+  const stamp = formatDateTime(transaction.dateTime, "YYYYMMDDHHmmss");
+  const date = `${Number(stamp.slice(4, 6))}/${Number(stamp.slice(6, 8))}/${stamp.slice(0, 4)}`;
+  const time = `${stamp.slice(8, 10)}:${stamp.slice(10, 12)}`;
+  const amountColumns = [
+    { flex: 3 },
+    { flex: 3, align: "right" },
+    { flex: 3, align: "right", bold: true }
+  ];
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Logo, { store, defaultAlign: "left", fallback: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { bold: true, children: store.name }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: store.address ?? "" }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `${en("receipt.tel")}.:${store.phone ?? ""}` }),
+    store.website ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: store.website }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Spacer, { size: 8 }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { nowrap: true, children: dotted(en("receipt.invoiceNo")) }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { bold: true, children: codes.billId })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { flex: 1, children: `${en("receipt.date")}.: ${date}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { flex: 1, children: `${en("receipt.time")}.: ${time}` })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `${dotted(en("receipt.terminal"))}${transaction.posNo ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `${dotted(en("receipt.cashier"))}${transaction.cashier ?? ""}` }),
+    transaction.memberCode ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `${dotted(en("receipt.memberNo"))}${transaction.memberCode}` }) : null,
+    transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `${dotted(en("receipt.customer"))}${transaction.customerName}` }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { width: s * 5, children: en("receipt.productName") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { flex: 1, children: en("receipt.description") }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { align: "right", children: en("receipt.amount") })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `${line.barcode ?? ""}${stripDiacritics(line.title)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: line.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Cells,
+        {
+          cells: [
+            {
+              text: `${line.quantity}  ${line.unit || en("receipt.unitDefault")}`,
+              ...amountColumns[0]
+            },
+            { text: formatMoney(line.unitPrice), ...amountColumns[1] },
+            { text: formatMoney(line.unitPrice * line.quantity), ...amountColumns[2] }
+          ]
+        }
+      ),
+      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Cells,
+        {
+          cells: [
+            { text: `  ${en("receipt.offerDiscount")}`, flex: 6 },
+            { text: `(${formatMoney(line.discount)})`, ...amountColumns[2] }
+          ]
+        }
+      ) : null
+    ] }, line.index)),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_antd4.Flex, { justify: "flex-end", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { vertical: true, style: { width: "60%" }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Cells,
+        {
+          cells: [
+            { text: en("receipt.total"), flex: 1, align: "right" },
+            { text: formatMoney(totals.grandTotal), flex: 1, align: "right", bold: true }
+          ]
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Cells,
+        {
+          cells: [
+            { text: transaction.paymentMethod || "CASH", flex: 1, align: "right" },
+            { text: formatMoney(totals.amountPaid), flex: 1, align: "right", bold: true }
+          ]
+        }
+      ),
+      totals.change ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        Cells,
+        {
+          cells: [
+            { text: en("receipt.change"), flex: 1, align: "right" },
+            { text: formatMoney(totals.change), flex: 1, align: "right", bold: true }
+          ]
+        }
+      ) : null
+    ] }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: en("receipt.thanksAtStore", { store: store.name }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
+    data.footerNote ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: data.footerNote }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `VAT Code: ${store.taxCode ?? ""}` }),
+    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_antd4.Flex, { className: "mt-1", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 7 }) }) : null
+  ] });
+};
+var anNamGourmetTemplate = {
+  id: "annam-gourmet",
+  name: "An Nam Gourmet layout",
+  description: "Left-aligned mono slip, dotted English labels, SKU+name / name / qty-price-amount",
+  printerStyle: "Courier-style slab mono",
+  component: AnNamGourmet,
+  fontId: "ibm-plex-mono" /* ibmPlexMono */,
+  fontSize: 14,
+  paperWidth: PAPER_WIDTH.mm80,
+  catalogAccounts: ["annam", "an nam"],
+  billId: { source: "receipt", retailer: "annamgourmet" },
+  // Receipt No. = GSAP-AP<till>-<8 digits>
+  barcodeValue: ({ transaction }, random) => `GSAP-AP${(transaction.posNo || "1").replace(/\D/g, "").padStart(2, "0").slice(-2)}-${random.digits(8)}`,
+  fields: [
+    "store.address",
+    "store.phone",
+    "store.website",
+    "store.taxCode",
+    "transaction.posNo",
+    "transaction.billId",
+    "transaction.cashier",
+    "transaction.memberCode",
+    "transaction.customerName",
+    "transaction.paymentMethod",
+    "transaction.amountPaid",
+    "item.barcode",
+    "item.unit",
+    "item.discount",
+    "footerNote"
+  ],
+  defaults: {
+    store: {
+      name: "Gourmet Mau",
+      address: "1 \u0110\u01B0\u1EDDng M\u1EABu, P. M\u1EABu, Q.1, HCM",
+      phone: "0280000000",
+      website: "https://shop.example.com",
+      taxCode: "0000000000",
+      logoUrl: "",
+      showLogo: true,
+      logoAlign: "left"
+    },
+    transaction: {
+      posNo: "AP01",
+      cashier: "Thu Ngan Mau",
+      memberCode: "L000000",
+      customerName: "Khach Mau",
+      paymentMethod: "CREDITCARD"
+    },
+    footerNote: "Please scan the QR code below to request and look up VAT invoice information before 22:30 on the purchase date.\nVui l\xF2ng qu\xE9t m\xE3 QR b\xEAn d\u01B0\u1EDBi \u0111\u1EC3 y\xEAu c\u1EA7u v\xE0 tra c\u1EE9u th\xF4ng tin ho\xE1 \u0111\u01A1n VAT tr\u01B0\u1EDBc 22:30 trong ng\xE0y mua h\xE0ng."
+  }
+};
+
+// src/components/Bills/templates/BachHoaXanh/index.tsx
+var import_antd5 = __toESM(require_lib49());
+var import_jsx_runtime5 = __toESM(require_jsx_runtime());
+var Row = ({ label, value, bold, italic, size }) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { className: "w-full", children: [
+  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { flex: 1, children: " " }),
+  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { flex: 2, align: "right", bold, italic, size, children: label }),
+  /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { flex: 2, align: "right", bold, size, children: value })
+] });
+var BachHoaXanh = ({ data, totals, codes, font, t }) => {
+  const { store, transaction, display } = data;
+  const s = font.size;
+  const payable = Math.round(totals.grandTotal / 100) * 100;
+  const paid = Number(transaction.amountPaid) || payable;
+  const change = Math.max(0, paid - payable);
+  const label = { width: s * 6 };
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+      Logo,
+      {
+        store,
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Wordmark, { text: store.name.toUpperCase(), size: s * 1.15, letterSpacing: 0 })
+      }
+    ),
+    store.website ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: store.website }) : null,
+    store.address ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: store.address }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(RuleLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", size: s * 1.25, bold: true, children: t("receipt.paymentVoucher").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Cells, { cells: [{ text: `${t("receipt.docNo")}:`, ...label }, { text: transaction.invoiceNo ?? "" }] }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+      Cells,
+      {
+        cells: [
+          { text: `${t("receipt.docDate")}:`, ...label },
+          { text: formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm") }
+        ]
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+      Cells,
+      {
+        cells: [{ text: `${t("receipt.employee")}:`, ...label }, { text: transaction.cashier ?? "" }]
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+      Cells,
+      {
+        className: "mt-1",
+        cells: [
+          { text: t("receipt.qty"), flex: 2, align: "center", bold: true },
+          { text: t("receipt.salePrice"), flex: 2, align: "right", bold: true },
+          { text: t("receipt.amountShort"), flex: 2, align: "right", bold: true }
+        ]
+      }
+    ),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { children: line.title.toUpperCase() }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        Cells,
+        {
+          cells: [
+            { text: `    ${line.quantity}`, flex: 2 },
+            { text: formatMoney(line.unitPrice), flex: 2, align: "right" },
+            { text: formatMoney(line.lineTotal), flex: 2, align: "right" }
+          ]
+        }
+      )
+    ] }, line.index)),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(RuleLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: `${t("receipt.totalAmount")}:`, value: formatMoney(totals.grandTotal), italic: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+      Row,
+      {
+        label: `${t("receipt.payment")}:`,
+        value: formatMoney(payable),
+        bold: true,
+        size: s * 1.15
+      }
+    ),
+    payable !== totals.grandTotal ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", italic: true, children: t("receipt.rounded") }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(RuleLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: `${transaction.paymentMethod || t("receipt.cash")}:`, value: formatMoney(paid) }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Row, { label: `${t("receipt.change")}:`, value: formatMoney(change) }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", italic: true, children: `(${t("receipt.pricesIncludeVat")})` }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(RuleLine, {}),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_antd5.Flex, { justify: "center", className: "my-1", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 20), height: s * 2.4 }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(RuleLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: `${t("receipt.feedbackHotline")}:${store.hotline ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", className: "mt-2", children: data.footerNote ?? "" })
+  ] });
+};
+var bachHoaXanhTemplate = {
+  id: "bach-hoa-xanh",
+  name: "B\xE1ch H\xF3a Xanh layout",
+  description: "Grocery payment slip, S\u1ED1 CT / Ng\xE0y CT, SL / Gi\xE1 b\xE1n / T.Ti\u1EC1n rows, rounded total",
+  printerStyle: "Arial / Helvetica",
+  component: BachHoaXanh,
+  fontId: "arimo" /* arimo */,
+  fontSize: 15,
+  paperWidth: PAPER_WIDTH.mm58 + 16,
+  catalogAccounts: ["bach hoa xanh", "bhx"],
+  fields: [
+    "store.address",
+    "store.website",
+    "store.hotline",
+    "transaction.invoiceNo",
+    "transaction.cashier",
+    "transaction.paymentMethod",
+    "transaction.amountPaid",
+    "footerNote"
+  ],
+  defaults: {
+    store: {
+      name: "H\u1EA1nhPh\xFAc Xanh",
+      website: "www.example.com",
+      address: "S\u1ED1 1 \u0110\u01B0\u1EDDng s\u1ED1 1, Ph\u01B0\u1EDDng 1, Th\xE0nh ph\u1ED1 Th\u1EE7 \u0110\u1EE9c, Th\xE0nh ph\u1ED1 H\u1ED3 Ch\xED Minh",
+      hotline: "1800 0000",
+      /** Default logo image src for this template; empty → text wordmark */
+      logoUrl: "",
+      showLogo: true,
+      logoAlign: "center"
+    },
+    transaction: {
+      /** Số CT */
+      invoiceNo: "26010100000000001",
+      cashier: "Nguy\u1EC5n V\u0103n A",
+      paymentMethod: "Ti\u1EC1n m\u1EB7t"
+    },
+    footerNote: "L\u01B0u \xFD: C\u1EEDa h\xE0ng ch\u1EC9 xu\u1EA5t h\xF3a \u0111\u01A1n trong ng\xE0y, Qu\xFD kh\xE1ch vui l\xF2ng li\xEAn h\u1EC7 thu ng\xE2n \u0111\u1EC3 \u0111\u01B0\u1EE3c h\u1ED7 tr\u1EE3. Qu\xFD kh\xE1ch c\xF3 th\u1EC3 in b\u1EA3n sao h\xF3a \u0111\u01A1n VAT t\u1EA1i trang web hoadon.example.com.\n\nQu\xFD kh\xE1ch vui l\xF2ng xem chi ti\u1EBFt Ch\xEDnh s\xE1ch \u0111\u1ED5i-tr\u1EA3 h\xE0ng \u0111\u01B0\u1EE3c ni\xEAm y\u1EBFt t\u1EA1i c\u1EEDa h\xE0ng.\nXin c\u1EA3m \u01A1n qu\xFD kh\xE1ch. H\u1EB9n g\u1EB7p l\u1EA1i!"
+  }
+};
+
+// src/components/Bills/templates/CircleK/index.tsx
+var import_antd6 = __toESM(require_lib49());
+var import_jsx_runtime6 = __toESM(require_jsx_runtime());
 var CircleK = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display } = data;
   const s = font.size;
   const bi = (key, english) => t.lang === "vi" ? `${stripDiacritics(t(key)).toUpperCase()}/${english}` : english;
-  const date = new Date(transaction.dateTime || Date.now());
-  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][date.getDay()];
-  const month = date.toLocaleString("en-US", { month: "short" });
-  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+  const date = toWallClock(transaction.dateTime);
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][date.getUTCDay()];
+  const month = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
       Logo,
       {
         store,
-        fallback: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Wordmark, { text: store.name, size: s * 2.2, variant: "inverted" })
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Wordmark, { text: store.name, size: s * 2.2, variant: "inverted" })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { size: s * 0.8, bold: true, children: stripDiacritics(store.legalName).toUpperCase() }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { size: s * 0.8, children: stripDiacritics(store.address) }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { size: s * 0.8, children: `${bi("receipt.taxCode", "TAX CODE")}: ${store.taxCode ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Spacer, { size: 4 }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { size: s * 1.1, children: bi("receipt.bill", "RECEIPT") }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { size: s * 0.8, children: `${bi("receipt.lookupCode", "LOOKUP")}:${transaction.lookupCode || codes.barcodeValue.slice(0, 12)}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `Store:${store.branch ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `Receipt:${transaction.invoiceNo ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `Date:${weekday} ${String(date.getDate()).padStart(
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.8, bold: true, children: stripDiacritics(store.legalName).toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.8, children: stripDiacritics(store.address) }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.8, children: `${bi("receipt.taxCode", "TAX CODE")}: ${store.taxCode ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 1.1, children: bi("receipt.bill", "RECEIPT") }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.8, children: `${bi("receipt.lookupCode", "LOOKUP")}:${transaction.lookupCode || codes.barcodeValue.slice(0, 12)}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `Store:${store.branch ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `Receipt:${transaction.invoiceNo ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `Date:${weekday} ${String(date.getUTCDate()).padStart(
       2,
       "0"
-    )} ${month} ${date.getFullYear()} ${formatDateTime(
+    )} ${month} ${date.getUTCFullYear()} ${formatDateTime(
       transaction.dateTime,
       "DD/MM/YYYY HH:mm:ss"
     ).slice(11)}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `Terminal:${transaction.posNo ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `CashierName:${stripDiacritics(transaction.cashier)}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `Terminal:${transaction.posNo ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `CashierName:${stripDiacritics(transaction.cashier)}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
       Cells,
       {
         cells: [
@@ -162017,10 +162700,10 @@ var CircleK = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { vertical: true, className: "mb-0.5", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { align: "center", children: stripDiacritics(line.title) }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CharLine, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, className: "mb-0.5", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { align: "center", children: stripDiacritics(line.title) }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
         Cells,
         {
           cells: [
@@ -162030,35 +162713,35 @@ var CircleK = ({ data, totals, codes, font, t }) => {
           ]
         }
       ),
-      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(KeyValue, { label: "  KM-Discount", value: `-${formatMoney(line.discount)}` }) : null
+      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: "  KM-Discount", value: `-${formatMoney(line.discount)}` }) : null
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { vertical: true, style: { paddingLeft: s * 2 }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(KeyValue, { label: "Total Item(s) Qty:", value: totals.totalQuantity, bold: true }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(KeyValue, { label: "Subtotal:", value: `${formatMoney(totals.grossAmount)} VND` }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, style: { paddingLeft: s * 2 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: "Total Item(s) Qty:", value: totals.totalQuantity, bold: true }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: "Subtotal:", value: `${formatMoney(totals.grossAmount)} VND` }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
         KeyValue,
         {
           label: "Total Discount:",
           value: `${totals.totalDiscount ? "-" : ""}${formatMoney(totals.totalDiscount)} VND`
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { justify: "space-between", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PrintScale, { fontSize: s, y: 2, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: "Total(+VAT):" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PrintScale, { fontSize: s, y: 2, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { children: `${formatMoney(totals.grandTotal)} VND` }) })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { justify: "space-between", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PrintScale, { fontSize: s, y: 2, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: "Total(+VAT):" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PrintScale, { fontSize: s, y: 2, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `${formatMoney(totals.grandTotal)} VND` }) })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_antd4.Flex, { vertical: true, style: { paddingLeft: s * 2 }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, style: { paddingLeft: s * 2 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
         KeyValue,
         {
           label: `${stripDiacritics(transaction.paymentMethod) || "Cash"}:`,
           value: `${formatMoney(totals.amountPaid)} VND`
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(KeyValue, { label: "CHANGE DUE:", value: `${formatMoney(totals.change)} VND`, bold: true }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: "CHANGE DUE:", value: `${formatMoney(totals.change)} VND`, bold: true }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
         KeyValue,
         {
           label: `VAT ${data.tax.vatRate}% incl.:`,
@@ -162066,16 +162749,16 @@ var CircleK = ({ data, totals, codes, font, t }) => {
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Spacer, { size: 4 }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { size: s * 0.8, children: stripDiacritics(data.footerNote) }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Spacer, { size: 4 }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { bold: true, children: `${bi("receipt.lookupCode", "TRACKING CODE")}: ${codes.barcodeValue.slice(
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.8, children: stripDiacritics(data.footerNote) }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { bold: true, children: `${bi("receipt.lookupCode", "TRACKING CODE")}: ${codes.barcodeValue.slice(
       4,
       16
     )}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Text, { size: s * 0.8, children: stripDiacritics(t("receipt.updateInvoiceInfo", { site: store.website ?? "" })) }),
-    /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CharLine, {}),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_antd4.Flex, { justify: "center", className: "mt-1.5", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.8, children: stripDiacritics(t("receipt.updateInvoiceInfo", { site: store.website ?? "" })) }),
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CharLine, {}),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_antd6.Flex, { justify: "center", className: "mt-1.5", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
       PrintImage,
       {
         src: codes.barcodeDataUrl,
@@ -162083,7 +162766,7 @@ var CircleK = ({ data, totals, codes, font, t }) => {
         height: Math.round(s * 2.2)
       }
     ) }) : null,
-    display.showQr ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_antd4.Flex, { justify: "center", className: "mt-1.5", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 7 }) }) : null
+    display.showQr ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_antd6.Flex, { justify: "center", className: "mt-1.5", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 7 }) }) : null
   ] });
 };
 var circleKTemplate = {
@@ -162136,44 +162819,44 @@ var circleKTemplate = {
 };
 
 // src/components/Bills/templates/Coopmart/index.tsx
-var import_antd5 = __toESM(require_lib49());
-var import_jsx_runtime5 = __toESM(require_jsx_runtime());
+var import_antd7 = __toESM(require_lib49());
+var import_jsx_runtime7 = __toESM(require_jsx_runtime());
 var money2 = (value) => `${formatMoney(value, ".")} \u0111`;
 var Coopmart = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display, tax } = data;
   const s = font.size;
   const dateTime = formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm:ss");
   const T = (key, values) => stripDiacritics(t(key, values));
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
       Logo,
       {
         store,
-        fallback: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Wordmark, { text: store.name, size: s * 2.2, sub: store.slogan })
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Wordmark, { text: store.name, size: s * 2.2, sub: store.slogan })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { vertical: true, align: "center", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: stripDiacritics(store.branch) }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: `${T("receipt.taxCode")}: ${store.taxCode ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: `${T("receipt.salesLocation")} ${stripDiacritics(store.address)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: `${T("receipt.phone")}: ${store.phone ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: `Hotline: ${store.hotline ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: `Website: ${store.website ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", size: s * 1.2, bold: true, children: T("receipt.bill").toUpperCase() }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: T("receipt.supermarketOrder") }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: `${T("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` })
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, align: "center", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: stripDiacritics(store.branch) }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: `${T("receipt.taxCode")}: ${store.taxCode ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: `${T("receipt.salesLocation")} ${stripDiacritics(store.address)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: `${T("receipt.phone")}: ${store.phone ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: `Hotline: ${store.hotline ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: `Website: ${store.website ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", size: s * 1.2, bold: true, children: T("receipt.bill").toUpperCase() }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: T("receipt.supermarketOrder") }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: `${T("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { justify: "space-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { children: `${T("receipt.counter")}: ${transaction.posNo ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "right", nowrap: true, children: `${T("receipt.date")}: ${dateTime}` })
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { justify: "space-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `${T("receipt.counter")}: ${transaction.posNo ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "right", nowrap: true, children: `${T("receipt.date")}: ${dateTime}` })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { justify: "space-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { children: `${T("receipt.staff")}: ${stripDiacritics(transaction.cashier)}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "right", nowrap: true, children: `${T("receipt.invoiceNo")}: ${transaction.invoiceNo ?? ""}` })
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { justify: "space-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `${T("receipt.staff")}: ${stripDiacritics(transaction.cashier)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "right", nowrap: true, children: `${T("receipt.invoiceNo")}: ${transaction.invoiceNo ?? ""}` })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(CharLine, {}),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { vertical: true, className: "mb-0.5", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(CharLine, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, className: "mb-0.5", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
         Cells,
         {
           cells: [
@@ -162182,7 +162865,7 @@ var Coopmart = ({ data, totals, codes, font, t }) => {
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
         Cells,
         {
           cells: [
@@ -162194,41 +162877,41 @@ var Coopmart = ({ data, totals, codes, font, t }) => {
         }
       )
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(KeyValue, { label: `${T("receipt.totalQuantity")}:`, value: totals.totalQuantity }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(KeyValue, { label: `${T("receipt.totalAmount")}:`, value: money2(totals.grandTotal), bold: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { children: `${T("receipt.paymentMethod")}:` }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(KeyValue, { label: `${T("receipt.totalQuantity")}:`, value: totals.totalQuantity }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(KeyValue, { label: `${T("receipt.totalAmount")}:`, value: money2(totals.grandTotal), bold: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `${T("receipt.paymentMethod")}:` }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
       KeyValue,
       {
         label: `${stripDiacritics(transaction.paymentMethod) || T("receipt.cash")}:`,
         value: money2(totals.amountPaid)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
       KeyValue,
       {
         label: `${T("receipt.vatIncludedRate", { rate: tax.vatRate })}:`,
         value: money2(totals.vatAmount)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { bold: true, children: `${T("receipt.loyalty").toUpperCase()}:` }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { vertical: true, className: "pl-6", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { children: `${T("receipt.memberCode").padEnd(11)}: ${transaction.memberCode ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { children: `${T("receipt.fullName").padEnd(11)}: ${(transaction.customerName ?? "").toUpperCase()}` })
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { bold: true, children: `${T("receipt.loyalty").toUpperCase()}:` }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, className: "pl-6", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `${T("receipt.memberCode").padEnd(11)}: ${transaction.memberCode ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `${T("receipt.fullName").padEnd(11)}: ${(transaction.customerName ?? "").toUpperCase()}` })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: stripDiacritics(data.footerNote) }),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_antd5.Flex, { vertical: true, align: "center", className: "mt-1", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 22), height: s * 3.5 }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { align: "center", children: codes.barcodeValue })
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: stripDiacritics(data.footerNote) }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, align: "center", className: "mt-1", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 22), height: s * 3.5 }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: codes.barcodeValue })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Text, { children: `${T("receipt.transactionCode")}: ${codes.barcodeValue} ${dateTime.slice(
+    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `${T("receipt.transactionCode")}: ${codes.barcodeValue} ${dateTime.slice(
       11,
       16
     )}` }),
-    display.showQr ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_antd5.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) }) : null
+    display.showQr ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_antd7.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) }) : null
   ] });
 };
 var coopmartTemplate = {
@@ -162299,40 +162982,40 @@ var coopmartTemplate = {
 };
 
 // src/components/Bills/templates/Emart/index.tsx
-var import_antd6 = __toESM(require_lib49());
-var import_jsx_runtime6 = __toESM(require_jsx_runtime());
-var Divider = () => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(CharLine, { char: "- ", className: "my-0.5" });
+var import_antd8 = __toESM(require_lib49());
+var import_jsx_runtime8 = __toESM(require_jsx_runtime());
+var Divider = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CharLine, { char: "- ", className: "my-0.5" });
 var Emart = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display, tax } = data;
   const s = font.size;
   const vatCode = `VAT${String(tax.vatRate).padStart(2, "0")}`;
-  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { align: "center", gap: 8, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { align: "center", gap: 8, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         Logo,
         {
           inline: true,
           store: { ...store, logoWidth: store.logoWidth ?? 130 },
           defaultAlign: "left",
-          fallback: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Wordmark, { text: store.name, size: s * 1.9 })
+          fallback: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Wordmark, { text: store.name, size: s * 1.9 })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, flex: 1, className: "border-0 border-l border-solid border-[#1c1c1c] pl-2", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.7, bold: true, children: store.branch ?? "" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.7, bold: true, children: `${t("receipt.phoneFull")}: ${store.phone ?? ""}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { size: s * 0.7, bold: true, children: `${t("receipt.taxCode")}: ${store.taxCode ?? ""}` })
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { vertical: true, flex: 1, className: "border-0 border-l border-solid border-[#1c1c1c] pl-2", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.7, bold: true, children: store.branch ?? "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.7, bold: true, children: `${t("receipt.phoneFull")}: ${store.phone ?? ""}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.7, bold: true, children: `${t("receipt.taxCode")}: ${store.taxCode ?? ""}` })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Spacer, { size: 10 }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: store.address ?? "" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: store.slogan ?? "" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Spacer, { size: 10 }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `${transaction.invoiceNo ?? ""}  ${formatDateTime(
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Spacer, { size: 10 }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: store.address ?? "" }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: store.slogan ?? "" }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Spacer, { size: 10 }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: `${transaction.invoiceNo ?? ""}  ${formatDateTime(
       transaction.dateTime,
       "DD-MM-YYYY HH:mm"
     )}  POS:${transaction.posNo ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
       Cells,
       {
         cells: [
@@ -162343,13 +163026,13 @@ var Emart = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `${String(line.index + 1).padStart(
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: `${String(line.index + 1).padStart(
         2,
         "0"
       )}) ${vatCode}  ${line.title.toUpperCase()}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         Cells,
         {
           cells: [
@@ -162361,47 +163044,47 @@ var Emart = ({ data, totals, codes, font, t }) => {
         }
       )
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: t("receipt.subtotal"), value: formatMoney(totals.grossAmount) }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { justify: "space-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: t("receipt.amountToReceive") }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: formatMoney(totals.grandTotal) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: t("receipt.subtotal"), value: formatMoney(totals.grossAmount) }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { justify: "space-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: t("receipt.amountToReceive") }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: formatMoney(totals.grandTotal) }) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
       KeyValue,
       {
         label: transaction.paymentMethod || t("receipt.cash"),
         value: formatMoney(totals.amountPaid)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: t("receipt.change"), value: formatMoney(totals.change) }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: t("receipt.taxable"), value: formatMoney(totals.preTaxAmount) }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: t("receipt.vatAmount"), value: formatMoney(totals.vatAmount) }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: t("receipt.totalTax"), value: formatMoney(totals.vatAmount) }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: vatCode, value: `(${formatMoney(totals.vatAmount)})` }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { align: "center", children: t("receipt.pointSave") }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(KeyValue, { label: `${t("receipt.cardNo")}:`, value: transaction.memberCode ?? "" }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: t("receipt.change"), value: formatMoney(totals.change) }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: t("receipt.taxable"), value: formatMoney(totals.preTaxAmount) }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: t("receipt.vatAmount"), value: formatMoney(totals.vatAmount) }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: t("receipt.totalTax"), value: formatMoney(totals.vatAmount) }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: vatCode, value: `(${formatMoney(totals.vatAmount)})` }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { align: "center", children: t("receipt.pointSave") }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: `${t("receipt.cardNo")}:`, value: transaction.memberCode ?? "" }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
       KeyValue,
       {
         label: `${t("receipt.cardHolder")}:`,
         value: (transaction.customerName ?? "").toUpperCase()
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `${t("receipt.totalItems")} : ${totals.totalQuantity}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: `NO:${transaction.posNo ?? ""} ${t("receipt.cashier")}:${transaction.cashier ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Divider, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { children: data.footerNote ?? "" }),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_antd6.Flex, { vertical: true, align: "center", className: "mt-2", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Text, { align: "center", children: codes.barcodeValue })
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: `${t("receipt.totalItems")} : ${totals.totalQuantity}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: `NO:${transaction.posNo ?? ""} ${t("receipt.cashier")}:${transaction.cashier ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Divider, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { children: data.footerNote ?? "" }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { vertical: true, align: "center", className: "mt-2", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { align: "center", children: codes.barcodeValue })
     ] }) : null,
-    display.showQr ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_antd6.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) }) : null
+    display.showQr ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(import_antd8.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) }) : null
   ] });
 };
 var emartTemplate = {
@@ -162465,27 +163148,27 @@ var emartTemplate = {
 };
 
 // src/components/Bills/templates/FamilyMart/index.tsx
-var import_antd7 = __toESM(require_lib49());
-var import_jsx_runtime7 = __toESM(require_jsx_runtime());
+var import_antd9 = __toESM(require_lib49());
+var import_jsx_runtime9 = __toESM(require_jsx_runtime());
 var FamilyMart = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display } = data;
   const s = font.size;
   const dateTime = formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm");
-  return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       Logo,
       {
         store,
-        fallback: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Wordmark, { text: store.name, size: s * 2, letterSpacing: 0 })
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Wordmark, { text: store.name, size: s * 2, letterSpacing: 0 })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, align: "center", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: store.address ?? "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", children: `${t("receipt.tel")}: ${store.phone ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", bold: true, className: "mt-1", children: t("receipt.salesInvoice").toUpperCase() }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { align: "center", bold: true, size: s * 1.1, children: `${t("receipt.invoiceNo")}: ${transaction.invoiceNo ?? ""}` })
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, align: "center", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: store.address ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: `${t("receipt.tel")}: ${store.phone ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", bold: true, className: "mt-1", children: t("receipt.salesInvoice").toUpperCase() }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", bold: true, size: s * 1.1, children: `${t("receipt.invoiceNo")}: ${transaction.invoiceNo ?? ""}` })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       Cells,
       {
         className: "mt-2",
@@ -162497,8 +163180,8 @@ var FamilyMart = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(RuleLine, { dashed: true }),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(RuleLine, { dashed: true }),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       Cells,
       {
         size: s * 0.85,
@@ -162511,8 +163194,8 @@ var FamilyMart = ({ data, totals, codes, font, t }) => {
       },
       line.index
     )),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(RuleLine, { dashed: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(RuleLine, { dashed: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       Cells,
       {
         size: s * 1.1,
@@ -162523,7 +163206,7 @@ var FamilyMart = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
       Cells,
       {
         size: s * 1.1,
@@ -162534,23 +163217,23 @@ var FamilyMart = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { size: s * 0.85, children: t("receipt.vatIncludedAmount", {
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { size: s * 0.85, children: t("receipt.vatIncludedAmount", {
       rate: data.tax.vatRate,
       amount: formatMoney(totals.vatAmount)
     }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(RuleLine, { dashed: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { gap: 8, align: "center", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_antd7.Flex, { vertical: true, flex: 1, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { bold: true, size: s * 1.1, children: t("receipt.thanksShort") }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `${t("receipt.cashier")}: ${(transaction.cashier ?? "").toUpperCase()}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: t("receipt.dateTimeLine", { date: dateTime.slice(0, 10), time: dateTime.slice(11) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { children: `POS: ${transaction.posNo ?? ""}` })
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(RuleLine, { dashed: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { gap: 8, align: "center", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, flex: 1, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { bold: true, size: s * 1.1, children: t("receipt.thanksShort") }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: `${t("receipt.cashier")}: ${(transaction.cashier ?? "").toUpperCase()}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: t("receipt.dateTimeLine", { date: dateTime.slice(0, 10), time: dateTime.slice(11) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: `POS: ${transaction.posNo ?? ""}` })
       ] }),
-      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_antd7.Flex, { className: "shrink-0 border border-solid border-[#1c1c1c] p-1", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 5.5 }) }) : null
+      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_antd9.Flex, { className: "shrink-0 border border-solid border-[#1c1c1c] p-1", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 5.5 }) }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(RuleLine, { dashed: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Text, { size: s * 0.75, children: data.footerNote ?? "" }),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(import_antd7.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 20), height: s * 2.2 }) }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(RuleLine, { dashed: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { size: s * 0.75, children: data.footerNote ?? "" }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(import_antd9.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 20), height: s * 2.2 }) }) : null
   ] });
 };
 var familyMartTemplate = {
@@ -162594,34 +163277,34 @@ var familyMartTemplate = {
 };
 
 // src/components/Bills/templates/FarmersMarket/index.tsx
-var import_antd8 = __toESM(require_lib49());
-var import_jsx_runtime8 = __toESM(require_jsx_runtime());
+var import_antd10 = __toESM(require_lib49());
+var import_jsx_runtime10 = __toESM(require_jsx_runtime());
 var FarmersMarket = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display } = data;
   const s = font.size;
   const dateTime = formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm:ss");
-  return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { justify: "space-between", align: "flex-start", gap: 12, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { justify: "space-between", align: "flex-start", gap: 12, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         Logo,
         {
           inline: true,
           store: { ...store, logoWidth: store.logoWidth ?? 110 },
           defaultAlign: "left",
-          fallback: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Wordmark, { text: store.name, size: s * 1.2, letterSpacing: 0 })
+          fallback: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Wordmark, { text: store.name, size: s * 1.2, letterSpacing: 0 })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { align: "right", size: s * 0.8, flex: 1, children: store.address ?? "" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "right", size: s * 0.8, flex: 1, children: store.address ?? "" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { align: "center", bold: true, size: s * 1.15, className: "mt-2", children: t("receipt.purchaseSlip").toUpperCase() }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { justify: "space-between", className: "mt-1", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.85, children: `${t("receipt.saleDate")}: ${dateTime}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.85, align: "right", children: `${t("receipt.printDate")}: ${dateTime}` })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", bold: true, size: s * 1.15, className: "mt-2", children: t("receipt.purchaseSlip").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { justify: "space-between", className: "mt-1", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.85, children: `${t("receipt.saleDate")}: ${dateTime}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.85, align: "right", children: `${t("receipt.printDate")}: ${dateTime}` })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.85, children: `${t("receipt.memberName")}: ${transaction.customerName || t("receipt.walkIn")}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.85, children: `${t("receipt.memberCard")}: ${transaction.memberCode ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.85, children: `${t("receipt.cashier")}: ${transaction.cashier ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.85, children: `${t("receipt.memberName")}: ${transaction.customerName || t("receipt.walkIn")}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.85, children: `${t("receipt.memberCard")}: ${transaction.memberCode ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.85, children: `${t("receipt.cashier")}: ${transaction.cashier ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       Cells,
       {
         className: "mt-2",
@@ -162632,10 +163315,10 @@ var FarmersMarket = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(RuleLine, { dashed: true }),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { vertical: true, className: "mb-1", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.85, children: `${line.title}${line.barcode ? ` (${line.barcode})` : ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RuleLine, { dashed: true }),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { vertical: true, className: "mb-1", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.85, children: `${line.title}${line.barcode ? ` (${line.barcode})` : ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         Cells,
         {
           cells: [
@@ -162645,39 +163328,39 @@ var FarmersMarket = ({ data, totals, codes, font, t }) => {
           ]
         }
       ),
-      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { align: "right", children: `- ${formatMoney(line.discount)}` }) : null
+      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "right", children: `- ${formatMoney(line.discount)}` }) : null
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(RuleLine, { dashed: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RuleLine, { dashed: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       KeyValue,
       {
         label: `${t("receipt.totalBeforeDiscount")}:`,
         value: formatMoney(totals.grossAmount)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       KeyValue,
       {
         label: `${t("receipt.totalDiscountShort")}:`,
         value: `${totals.totalDiscount ? "- " : ""}${formatMoney(totals.totalDiscount)}`
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: `${t("receipt.amountDue")}:`, value: formatMoney(totals.grandTotal), bold: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.8, children: t("receipt.vatIncludedAmount", {
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(KeyValue, { label: `${t("receipt.amountDue")}:`, value: formatMoney(totals.grandTotal), bold: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.8, children: t("receipt.vatIncludedAmount", {
       rate: data.tax.vatRate,
       amount: formatMoney(totals.vatAmount)
     }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Spacer, { size: 10 }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { bold: true, size: s * 1.1, children: t("receipt.paymentMethod") }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 10 }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { bold: true, size: s * 1.1, children: t("receipt.paymentMethod") }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       KeyValue,
       {
         label: transaction.paymentMethod || t("receipt.cash"),
         value: formatMoney(totals.amountPaid)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Spacer, { size: 8 }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 8 }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
       KeyValue,
       {
         label: `${t("receipt.amountReceived")}:`,
@@ -162685,19 +163368,19 @@ var FarmersMarket = ({ data, totals, codes, font, t }) => {
         bold: true
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(KeyValue, { label: `${t("receipt.changeShort")}:`, value: formatMoney(totals.change), bold: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Spacer, { size: 10 }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { gap: 8, align: "center", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.8, flex: 1, children: t("receipt.scanQrInvoiceSite", { site: store.website ?? "" }) }),
-      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(KeyValue, { label: `${t("receipt.changeShort")}:`, value: formatMoney(totals.change), bold: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 10 }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { gap: 8, align: "center", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.8, flex: 1, children: t("receipt.scanQrInvoiceSite", { site: store.website ?? "" }) }),
+      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(RuleLine, { dashed: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { align: "center", size: s * 0.85, children: `${t("receipt.feedbackHotline")}: ${store.hotline ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Spacer, { size: 6 }),
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.8, children: data.footerNote ?? "" }),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_antd8.Flex, { vertical: true, align: "center", className: "mt-2", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 13), height: s * 2.2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Text, { size: s * 0.7, align: "center", children: codes.barcodeValue })
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RuleLine, { dashed: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", size: s * 0.85, children: `${t("receipt.feedbackHotline")}: ${store.hotline ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 6 }),
+    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.8, children: data.footerNote ?? "" }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { vertical: true, align: "center", className: "mt-2", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 13), height: s * 2.2 }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { size: s * 0.7, align: "center", children: codes.barcodeValue })
     ] }) : null
   ] });
 };
@@ -162743,35 +163426,198 @@ var farmersMarketTemplate = {
   }
 };
 
+// src/components/Bills/templates/FineLife/index.tsx
+var import_antd11 = __toESM(require_lib49());
+var import_jsx_runtime11 = __toESM(require_jsx_runtime());
+var money3 = (value) => `${formatMoney(value, ".")} d`;
+var FineLife = ({ data, totals, codes, font, t }) => {
+  const { store, transaction, display } = data;
+  const s = font.size;
+  const T = (key, values) => stripDiacritics(t(key, values));
+  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      Logo,
+      {
+        store,
+        defaultAlign: "center",
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Wordmark, { text: store.name, size: s * 1.8 })
+      }
+    ),
+    store.branch ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: stripDiacritics(store.branch) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: `${T("receipt.taxCode")}: ${store.taxCode ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: stripDiacritics(store.address) }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: `DT: ${store.phone ?? ""} ${T("receipt.hotline")}: ${store.hotline ?? ""}` }),
+    store.website ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: `${T("receipt.website")}: ${store.website}` }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", size: s * 1.3, bold: true, className: "mt-1", children: T("receipt.paymentSlip").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: T("receipt.supermarketOrder") }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: `${T("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      KeyValue,
+      {
+        label: `${T("receipt.counter")}: ${transaction.posNo ?? ""}`,
+        value: `${T("receipt.date")}: ${formatDateTime(
+          transaction.dateTime,
+          "DD/MM/YYYY HH:mm:ss"
+        )}`
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      KeyValue,
+      {
+        label: `${T("receipt.staff")}: ${stripDiacritics(transaction.cashier)}`,
+        value: `${T("receipt.invoiceNo")}: ${transaction.invoiceNo ?? ""}`
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `${line.barcode ?? ""}  ${stripDiacritics(line.title)}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+        Cells,
+        {
+          cells: [
+            { text: `VAT${data.tax.vatRate}%`, flex: 2 },
+            { text: `${line.quantity}${stripDiacritics(line.unit)}`, flex: 2 },
+            {
+              // the paid unit price; the list price goes on the "Gia goc" line below
+              text: money3(line.quantity ? line.lineTotal / line.quantity : 0),
+              flex: 3,
+              align: "right"
+            },
+            { text: money3(line.lineTotal), flex: 3, align: "right" }
+          ]
+        }
+      ),
+      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `   ${T("receipt.originalPrice")}: ${money3(line.unitPrice)}` }) : null
+    ] }, line.index)),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(RuleLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(KeyValue, { label: `${T("receipt.totalQuantity")}:`, value: String(totals.lines.length) }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(KeyValue, { label: `${T("receipt.total")}:`, value: money3(totals.grandTotal), bold: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `${T("receipt.paymentMethod")}:` }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      KeyValue,
+      {
+        label: `  ${stripDiacritics(transaction.paymentMethod || t("receipt.cash"))}:`,
+        value: money3(totals.amountPaid)
+      }
+    ),
+    totals.change ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(KeyValue, { label: `  ${T("receipt.change")}:`, value: money3(totals.change) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      KeyValue,
+      {
+        label: `${T("receipt.vatIncludedRate", { rate: data.tax.vatRate })}:`,
+        value: money3(totals.vatAmount)
+      }
+    ),
+    transaction.memberCode || transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(RuleLine, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `${T("receipt.loyaltyInfo").toUpperCase()}:` }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `  ${T("receipt.memberCode")}: ${transaction.memberCode ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `  ${T("receipt.fullName")}: ${stripDiacritics(transaction.customerName).toUpperCase()}` })
+    ] }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: T("receipt.thanksSeeYou") }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, align: "center", className: "mt-1", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 16), height: s * 2.4 }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: codes.barcodeValue })
+    ] }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { gap: 8, children: [
+      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, align: "center", gap: 4, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: `${T("receipt.confirmCode")}:` }),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", bold: true, children: transaction.lookupCode || codes.barcodeValue.slice(-6) })
+      ] }) : null,
+      data.footerNote ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { flex: 1, children: stripDiacritics(data.footerNote) }) : null
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, {})
+  ] });
+};
+var fineLifeTemplate = {
+  id: "finelife",
+  name: "FineLife layout",
+  description: "Unaccented mono, PHIEU TINH TIEN, M\xE3 CQT header, VAT% rows, barcode, QR + note",
+  printerStyle: "Condensed thermal mono (Epson Font B)",
+  component: FineLife,
+  fontId: "inconsolata-condensed" /* inconsolataCondensed */,
+  fontSize: 17,
+  paperWidth: PAPER_WIDTH.mm80,
+  catalogAccounts: ["finelife", "fine life"],
+  billId: { source: "cqt", retailer: "finelife" },
+  fields: [
+    "store.branch",
+    "store.taxCode",
+    "store.address",
+    "store.phone",
+    "store.hotline",
+    "store.website",
+    "transaction.posNo",
+    "transaction.cashier",
+    "transaction.invoiceNo",
+    "transaction.billId",
+    "transaction.paymentMethod",
+    "transaction.amountPaid",
+    "transaction.memberCode",
+    "transaction.customerName",
+    "transaction.lookupCode",
+    "item.barcode",
+    "item.unit",
+    "item.discount",
+    "footerNote"
+  ],
+  defaults: {
+    store: {
+      name: "mart mau",
+      branch: "C\u1EEDa h\xE0ng M\u1EABu Chi nh\xE1nh 1",
+      taxCode: "0000000000",
+      address: "1 \u0110\u01B0\u1EDDng M\u1EABu, P. M\u1EABu, TP.HCM",
+      phone: "028.0000.0000",
+      hotline: "0900.000.000",
+      website: "https://example.com/",
+      logoUrl: "",
+      showLogo: true,
+      logoAlign: "center"
+    },
+    transaction: {
+      posNo: "4",
+      cashier: "000000001-Thu Ng\xE2n 1",
+      invoiceNo: "00001",
+      paymentMethod: "Giao h\xE0ng ch\u01B0a TT",
+      memberCode: "0000000000000",
+      customerName: "Kh\xE1ch M\u1EABu"
+    },
+    footerNote: "\u0110\u1EC3 c\u1EADp nh\u1EADt th\xF4ng tin xu\u1EA5t h\xF3a \u0111\u01A1n, qu\xFD kh\xE1ch qu\xE9t m\xE3 QR. Ho\u1EB7c truy c\u1EADp website: https://hoadon.example.com\nL\u01B0u \xFD: Th\u1EF1c hi\u1EC7n c\u1EADp nh\u1EADt th\xF4ng tin xu\u1EA5t h\xF3a \u0111\u01A1n trong v\xF2ng 120 ph\xFAt k\u1EC3 t\u1EEB l\xFAc k\u1EBFt th\xFAc mua h\xE0ng v\xE0 ch\u1EC9 \xE1p d\u1EE5ng trong ng\xE0y (tr\u01B0\u1EDBc 22:00)."
+  }
+};
+
 // src/components/Bills/templates/GoTops/index.tsx
-var import_antd9 = __toESM(require_lib49());
-var import_jsx_runtime9 = __toESM(require_jsx_runtime());
+var import_antd12 = __toESM(require_lib49());
+var import_jsx_runtime12 = __toESM(require_jsx_runtime());
 var GoTops = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display, tax } = data;
   const s = font.size;
   const dateTime = formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm:ss");
-  return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Logo, { store, fallback: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Wordmark, { text: store.name, size: s * 2, variant: "boxed" }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, align: "center", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: store.name }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: store.legalName ?? "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: store.address ?? "" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: `${t("receipt.taxCode")}: ${store.taxCode ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: `${t("receipt.phoneLong")}: ${store.phone ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: `Hotline: ${store.hotline ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: t("receipt.bill").toUpperCase() })
+  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Logo, { store, fallback: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Wordmark, { text: store.name, size: s * 2, variant: "boxed" }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, align: "center", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: store.name }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: store.legalName ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: store.address ?? "" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: `${t("receipt.taxCode")}: ${store.taxCode ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: `${t("receipt.phoneLong")}: ${store.phone ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: `Hotline: ${store.hotline ?? ""}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: t("receipt.bill").toUpperCase() })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { justify: "space-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: t("receipt.description") }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "right", children: "VAT" })
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { justify: "space-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: t("receipt.description") }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "right", children: "VAT" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CharLine, {}),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { justify: "space-between", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { flex: 1, children: `+${line.title.toUpperCase()}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "right", nowrap: true, children: String(tax.vatRate) })
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CharLine, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { justify: "space-between", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { flex: 1, children: `+${line.title.toUpperCase()}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "right", nowrap: true, children: String(tax.vatRate) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         Cells,
         {
           cells: [
@@ -162783,15 +163629,15 @@ var GoTops = ({ data, totals, codes, font, t }) => {
         }
       )
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CharLine, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { justify: "space-between", align: "flex-start", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: t("receipt.total").toUpperCase() }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintScale, { fontSize: s, align: "center", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: "VND" }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: formatMoney(totals.grandTotal) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { justify: "space-between", align: "flex-start", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: t("receipt.total").toUpperCase() }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintScale, { fontSize: s, align: "center", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: "VND" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: formatMoney(totals.grandTotal) }) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: `${t("receipt.quantity")}:  ${totals.totalQuantity}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CharLine, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: `${t("receipt.quantity")}:  ${totals.totalQuantity}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
       Cells,
       {
         cells: [
@@ -162801,8 +163647,8 @@ var GoTops = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: `${t("receipt.netValue")}:` }),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: `${t("receipt.netValue")}:` }),
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
       Cells,
       {
         cells: [
@@ -162812,11 +163658,11 @@ var GoTops = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CharLine, {}),
-    transaction.memberCode ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: `${t("receipt.memberNo")}:  ${transaction.memberCode}` }) : null,
-    transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { children: `${t("receipt.customerShort")}  ${transaction.customerName}` }) : null,
-    transaction.memberCode || transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CharLine, {}) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CharLine, {}),
+    transaction.memberCode ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: `${t("receipt.memberNo")}:  ${transaction.memberCode}` }) : null,
+    transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: `${t("receipt.customerShort")}  ${transaction.customerName}` }) : null,
+    transaction.memberCode || transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CharLine, {}) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
       Cells,
       {
         cells: [
@@ -162828,7 +163674,7 @@ var GoTops = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
       Cells,
       {
         cells: [
@@ -162840,18 +163686,18 @@ var GoTops = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, align: "center", className: "mt-2", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: t("receipt.scanQrInvoice") })
+    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, align: "center", className: "mt-2", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: t("receipt.scanQrInvoice") })
     ] }) : null,
-    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, align: "center", className: "mt-2", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 5 }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: t("receipt.scanQrFanpage") })
+    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, align: "center", className: "mt-2", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 5 }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: t("receipt.scanQrFanpage") })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", className: "mt-2", children: data.footerNote ?? "" }),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(import_antd9.Flex, { vertical: true, align: "center", className: "mt-1", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Text, { align: "center", children: codes.barcodeValue })
+    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", className: "mt-2", children: data.footerNote ?? "" }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, align: "center", className: "mt-1", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: codes.barcodeValue })
     ] }) : null
   ] });
 };
@@ -162921,13 +163767,13 @@ var goTopsTemplate = {
 };
 
 // src/components/Bills/templates/Kingfood/index.tsx
-var import_antd10 = __toESM(require_lib49());
-var import_jsx_runtime10 = __toESM(require_jsx_runtime());
+var import_antd13 = __toESM(require_lib49());
+var import_jsx_runtime13 = __toESM(require_jsx_runtime());
 var Total = ({
   label,
   value,
   bold
-}) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+}) => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
   Cells,
   {
     cells: [
@@ -162946,31 +163792,31 @@ var Kingfood = ({ data, totals, codes, font, t }) => {
     { flex: 2, align: "center" },
     { flex: 3, align: "right" }
   ];
-  return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       Logo,
       {
         store,
         defaultAlign: "center",
-        fallback: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Wordmark, { text: store.name, size: s * 1.6, letterSpacing: 2 })
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Wordmark, { text: store.name, size: s * 1.6, letterSpacing: 2 })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", children: `${t("receipt.address")}: ${store.address ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", children: `${t("receipt.phoneAbbr")}: ${store.hotline ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 6 }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", size: s * 1.15, bold: true, children: t("receipt.salesInvoice").toUpperCase() }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", children: `${t("receipt.invoiceNo")}: ${transaction.invoiceNo ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", children: t("receipt.dateLongLine", {
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: `${t("receipt.address")}: ${store.address ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: `${t("receipt.phoneAbbr")}: ${store.hotline ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Spacer, { size: 6 }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", size: s * 1.15, bold: true, children: t("receipt.salesInvoice").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: `${t("receipt.invoiceNo")}: ${transaction.invoiceNo ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: t("receipt.dateLongLine", {
       day: stamp.slice(6, 8),
       month: stamp.slice(4, 6),
       year: stamp.slice(0, 4),
       time: `${stamp.slice(8, 10)} : ${stamp.slice(10, 12)}`
     }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 4 }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { children: `${t("receipt.customer")}: ${transaction.customerName ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { children: `${t("receipt.phoneAbbr")}: ${transaction.memberCode ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RuleLine, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: `${t("receipt.customer")}: ${transaction.customerName ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: `${t("receipt.phoneAbbr")}: ${transaction.memberCode ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(RuleLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       Cells,
       {
         cells: [
@@ -162980,43 +163826,43 @@ var Kingfood = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RuleLine, {}),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { vertical: true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { children: line.unit ? `${line.title} - (${line.unit})` : line.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_antd10.Flex, { flex: 3, gap: 6, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { children: formatMoney(line.quantity ? line.lineTotal / line.quantity : 0) }),
-          line.discount ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { strike: true, children: formatMoney(line.unitPrice) }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(RuleLine, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: line.unit ? `${line.title} - (${line.unit})` : line.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { flex: 3, gap: 6, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: formatMoney(line.quantity ? line.lineTotal / line.quantity : 0) }),
+          line.discount ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { strike: true, children: formatMoney(line.unitPrice) }) : null
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { ...columns[1], children: line.quantity }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { ...columns[2], children: formatMoney(line.lineTotal) })
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { ...columns[1], children: line.quantity }),
+        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { ...columns[2], children: formatMoney(line.lineTotal) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(CharLine, { className: "my-0.5" })
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(CharLine, { className: "my-0.5" })
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 6 }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Spacer, { size: 6 }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       Total,
       {
         label: t("receipt.totalQtyShort"),
         value: String(Number(totals.totalQuantity.toFixed(3)))
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Total, { label: t("receipt.totalGoods"), value: formatMoney(goodsTotal) }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Total, { label: t("receipt.invoiceDiscount"), value: "0" }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Total, { label: t("receipt.total"), value: formatMoney(totals.grandTotal), bold: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Total, { label: t("receipt.totalGoods"), value: formatMoney(goodsTotal) }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Total, { label: t("receipt.invoiceDiscount"), value: "0" }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Total, { label: t("receipt.total"), value: formatMoney(totals.grandTotal), bold: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
       Total,
       {
         label: transaction.paymentMethod || t("receipt.cash"),
         value: formatMoney(totals.amountPaid)
       }
     ),
-    totals.change ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Total, { label: t("receipt.change"), value: formatMoney(totals.change) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Spacer, { size: 6 }),
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", children: `${t("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` }),
-    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(import_antd10.Flex, { justify: "center", className: "mt-1", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) }) : null,
-    data.footerNote ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", children: data.footerNote }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Text, { align: "center", className: "mt-1", children: t("receipt.thanks") })
+    totals.change ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Total, { label: t("receipt.change"), value: formatMoney(totals.change) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Spacer, { size: 6 }),
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: `${t("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` }),
+    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_antd13.Flex, { justify: "center", className: "mt-1", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) }) : null,
+    data.footerNote ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: data.footerNote }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", className: "mt-1", children: t("receipt.thanks") })
   ] });
 };
 var kingfoodTemplate = {
@@ -163064,26 +163910,26 @@ var kingfoodTemplate = {
 };
 
 // src/components/Bills/templates/LotteMart/index.tsx
-var import_antd11 = __toESM(require_lib49());
-var import_jsx_runtime11 = __toESM(require_jsx_runtime());
+var import_antd14 = __toESM(require_lib49());
+var import_jsx_runtime14 = __toESM(require_jsx_runtime());
 var LotteMart = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display, tax } = data;
   const s = font.size;
   const T = (key) => stripDiacritics(t(key));
   const vatLabel = `${String(tax.vatRate).padStart(2, "0")} % VAT`;
-  return /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
       Logo,
       {
         store,
-        fallback: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Wordmark, { text: store.name, size: s * 2.2, letterSpacing: 1 })
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Wordmark, { text: store.name, size: s * 2.2, letterSpacing: 1 })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: stripDiacritics(store.branch).toUpperCase() }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: stripDiacritics(store.address).toUpperCase() }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `Hotline: ${store.hotline ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `MST: ${store.taxCode ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: stripDiacritics(store.branch).toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: stripDiacritics(store.address).toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: `Hotline: ${store.hotline ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: `MST: ${store.taxCode ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
       Cells,
       {
         cells: [
@@ -163093,8 +163939,8 @@ var LotteMart = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
       Cells,
       {
         cells: [
@@ -163105,12 +163951,12 @@ var LotteMart = ({ data, totals, codes, font, t }) => {
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "=" }),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `${String(line.index + 1).padStart(3, "0")} ${stripDiacritics(
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "=" }),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: `${String(line.index + 1).padStart(3, "0")} ${stripDiacritics(
         line.title
       ).toUpperCase()}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
         Cells,
         {
           cells: [
@@ -163122,43 +163968,43 @@ var LotteMart = ({ data, totals, codes, font, t }) => {
         }
       )
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(KeyValue, { label: vatLabel, value: formatMoney(totals.vatAmount) }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(KeyValue, { label: T("receipt.total"), value: formatMoney(totals.grandTotal) }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(KeyValue, { label: T("receipt.amountTendered"), value: formatMoney(totals.amountPaid) }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "-" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(KeyValue, { label: vatLabel, value: formatMoney(totals.vatAmount) }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(KeyValue, { label: T("receipt.total"), value: formatMoney(totals.grandTotal) }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(KeyValue, { label: T("receipt.amountTendered"), value: formatMoney(totals.amountPaid) }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "-" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
       KeyValue,
       {
         label: stripDiacritics(transaction.paymentMethod || t("receipt.cash")).toUpperCase(),
         value: formatMoney(totals.amountPaid)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(KeyValue, { label: T("receipt.invoiceNoLong"), value: transaction.invoiceNo ?? "" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "-" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { justify: "space-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: T("receipt.amountCollected") }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: formatMoney(totals.amountPaid) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(KeyValue, { label: T("receipt.invoiceNoLong"), value: transaction.invoiceNo ?? "" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "-" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { justify: "space-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: T("receipt.amountCollected") }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: formatMoney(totals.amountPaid) }) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { justify: "space-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: T("receipt.changeReturned") }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: formatMoney(totals.change) }) })
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { justify: "space-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintScale, { fontSize: s, children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: T("receipt.changeReturned") }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintScale, { fontSize: s, align: "right", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: formatMoney(totals.change) }) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { justify: "space-between", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `${T("receipt.itemLines")} : ${totals.lines.length}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "right", nowrap: true, children: `${T("receipt.soldQty")} : ${totals.totalQuantity}` })
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { justify: "space-between", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: `${T("receipt.itemLines")} : ${totals.lines.length}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { align: "right", nowrap: true, children: `${T("receipt.soldQty")} : ${totals.totalQuantity}` })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CharLine, { char: "-" }),
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { children: `Cashier:${stripDiacritics(transaction.cashier).toUpperCase()}` }),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(import_antd11.Flex, { vertical: true, align: "center", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { align: "center", children: codes.barcodeValue })
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CharLine, { char: "-" }),
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: `Cashier:${stripDiacritics(transaction.cashier).toUpperCase()}` }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { vertical: true, align: "center", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { align: "center", children: codes.barcodeValue })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { className: "mt-2", children: stripDiacritics(data.footerNote).toUpperCase() }),
-    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(import_antd11.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 7 }) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(Text, { className: "mt-2", size: s * 0.85, children: T("receipt.memberSavings").toUpperCase() })
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { className: "mt-2", children: stripDiacritics(data.footerNote).toUpperCase() }),
+    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(import_antd14.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 7 }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { className: "mt-2", size: s * 0.85, children: T("receipt.memberSavings").toUpperCase() })
   ] });
 };
 var lotteMartTemplate = {
@@ -163217,8 +164063,8 @@ var lotteMartTemplate = {
 };
 
 // src/components/Bills/templates/LotteMartQr/index.tsx
-var import_antd12 = __toESM(require_lib49());
-var import_jsx_runtime12 = __toESM(require_jsx_runtime());
+var import_antd15 = __toESM(require_lib49());
+var import_jsx_runtime15 = __toESM(require_jsx_runtime());
 var LotteMartQr = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display } = data;
   const s = font.size;
@@ -163228,32 +164074,32 @@ var LotteMartQr = ({ data, totals, codes, font, t }) => {
     8,
     10
   )}:${stamp.slice(10, 12)}:${stamp.slice(12, 14)}`;
-  return /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_antd15.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
       Logo,
       {
         store,
-        fallback: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Wordmark, { text: store.name, size: s * 2.2, letterSpacing: 1 })
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Wordmark, { text: store.name, size: s * 2.2, letterSpacing: 1 })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: stripDiacritics(store.legalName) }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: `MANAGER ${stripDiacritics(transaction.cashier)}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(KeyValue, { label: printed, value: `POS:${transaction.posNo ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(CharLine, { char: "=" }),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { children: stripDiacritics(store.legalName) }),
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { children: `MANAGER ${stripDiacritics(transaction.cashier)}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(KeyValue, { label: printed, value: `POS:${transaction.posNo ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(CharLine, { char: "=" }),
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
       KeyValue,
       {
         label: `${T("receipt.itemLines").toLowerCase()} : ${totals.lines.length}`,
         value: `${T("receipt.soldQty").toLowerCase()} : ${Number(totals.totalQuantity.toFixed(3))}`
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(KeyValue, { label: T("receipt.totalAmount"), value: formatMoney(totals.grandTotal) }),
-    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(import_antd12.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 7 }) }) : null,
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(import_antd12.Flex, { vertical: true, align: "center", className: "mt-2", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { align: "center", children: codes.barcodeValue })
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(KeyValue, { label: T("receipt.totalAmount"), value: formatMoney(totals.grandTotal) }),
+    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(import_antd15.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 7 }) }) : null,
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(import_antd15.Flex, { vertical: true, align: "center", className: "mt-2", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 18), height: s * 2 }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { align: "center", children: codes.barcodeValue })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(Text, { children: `${stripDiacritics(data.footerNote).toUpperCase()} HOTLINE: ${store.hotline ?? ""}` })
+    /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(Text, { children: `${stripDiacritics(data.footerNote).toUpperCase()} HOTLINE: ${store.hotline ?? ""}` })
   ] });
 };
 var lotteMartQrTemplate = {
@@ -163285,166 +164131,389 @@ var lotteMartQrTemplate = {
   }
 };
 
-// src/components/Bills/templates/WinMart/index.tsx
-var import_antd13 = __toESM(require_lib49());
-var import_jsx_runtime13 = __toESM(require_jsx_runtime());
-var Divider2 = () => /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(CharLine, { char: ".", className: "my-0.5" });
-var WinMart = ({ data, totals, codes, font, t }) => {
-  const { store, transaction, display, tax } = data;
+// src/components/Bills/templates/Mena/index.tsx
+var import_antd16 = __toESM(require_lib49());
+var import_jsx_runtime16 = __toESM(require_jsx_runtime());
+var COLUMNS = [
+  { flex: 4 },
+  { flex: 2, align: "right" },
+  { flex: 1.4, align: "right" },
+  { flex: 1.2, align: "right" },
+  { flex: 2.4, align: "right" }
+];
+var InfoRow = ({ label, value }) => /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+  Cells,
+  {
+    cells: [
+      { text: `${label}:`, flex: 1 },
+      { text: value ?? "", flex: 3 }
+    ]
+  }
+);
+var Mena = ({ data, totals, codes, font, t }) => {
+  const { store, transaction } = data;
   const s = font.size;
-  return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+  const dateTime = formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm:ss");
+  const vatRate = String(data.tax.vatRate);
+  return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_antd16.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
       Logo,
       {
         store,
-        fallback: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Wordmark, { text: store.name, size: s * 2.4, letterSpacing: 0 })
+        defaultAlign: "center",
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Wordmark, { text: store.name, size: s * 1.6, letterSpacing: 2 })
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, align: "center", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", size: s * 1.3, bold: true, children: t("receipt.bill").toUpperCase() }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", size: s * 0.9, children: `${formatDateTime(
-        transaction.dateTime,
-        "DD/MM/YYYY HH:mm"
-      )}|MSCH:${store.branch ?? ""}|PTT:${transaction.invoiceNo ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: `NV:${transaction.cashier ?? ""}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "center", children: `${t("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` })
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+    store.slogan ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { align: "center", italic: true, children: store.slogan }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(InfoRow, { label: t("receipt.address"), value: store.address }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(InfoRow, { label: t("receipt.taxCode"), value: store.taxCode }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(InfoRow, { label: t("receipt.hotline"), value: store.hotline }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(InfoRow, { label: t("receipt.website"), value: store.website }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Spacer, { size: 4 }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { align: "center", size: s * 1.15, bold: true, children: t("receipt.salesInvoice").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(KeyValue, { label: `${t("receipt.counter")}: ${transaction.posNo ?? ""}`, value: dateTime }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+      KeyValue,
+      {
+        label: `${t("receipt.staff")}: ${transaction.cashier ?? ""}`,
+        value: `${t("receipt.invoiceNo")}: ${codes.billId.slice(0, 4)}`
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
       Cells,
       {
-        className: "mt-2",
         cells: [
-          { text: t("receipt.itemPrice"), flex: 3 },
-          { text: t("receipt.qty"), flex: 1, align: "right" }
+          { text: t("receipt.goods"), ...COLUMNS[0], bold: true },
+          { text: t("receipt.unitPrice"), ...COLUMNS[1], bold: true },
+          { text: t("receipt.qty"), ...COLUMNS[2], bold: true },
+          { text: "VAT%", ...COLUMNS[3], bold: true },
+          { text: t("receipt.amountShort"), ...COLUMNS[4], bold: true }
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
-      Cells,
-      {
-        cells: [
-          { text: t("receipt.descriptionBilingual"), flex: 3 },
-          { text: t("receipt.amountShort"), flex: 2, align: "right" }
-        ]
-      }
-    ),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Divider2, {}),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: line.title }),
-      line.barcode ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: line.barcode }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(CharLine, {}),
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_antd16.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { children: line.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
         Cells,
         {
           cells: [
-            { text: `${line.quantity} x ${formatMoney(line.unitPrice)}`, flex: 3 },
-            { text: line.quantity, flex: 1, align: "right" }
+            { text: line.barcode ?? "", ...COLUMNS[0] },
+            { text: formatMoney(line.unitPrice), ...COLUMNS[1] },
+            { text: line.quantity.toFixed(2), ...COLUMNS[2] },
+            { text: vatRate, ...COLUMNS[3] },
+            { text: formatMoney(line.unitPrice * line.quantity), ...COLUMNS[4] }
           ]
         }
       ),
-      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(KeyValue, { label: t("receipt.promo"), value: `-${formatMoney(line.discount)}` }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "right", children: formatMoney(line.lineTotal) }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Divider2, {})
+      line.discount ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(KeyValue, { label: t("receipt.promo"), value: `-${formatMoney(line.discount)}`, bold: true }) : null
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(RuleLine, { thick: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
       KeyValue,
       {
-        label: t("receipt.totalVnd").toUpperCase(),
+        label: `${t("receipt.invoiceValue")}:`,
         value: formatMoney(totals.grandTotal),
         bold: true
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(KeyValue, { label: t("receipt.quantity"), value: totals.totalQuantity }),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+      KeyValue,
+      {
+        label: `${t("receipt.totalBeforeTax")}:`,
+        value: formatMoney(totals.preTaxAmount),
+        bold: true
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(KeyValue, { label: `${t("receipt.totalTax")}:`, value: formatMoney(totals.vatAmount), bold: true }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+      KeyValue,
+      {
+        label: `${t("receipt.totalDiscount")}:`,
+        value: formatMoney(totals.totalDiscount),
+        bold: true
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
       KeyValue,
       {
         label: transaction.paymentMethod || t("receipt.cash"),
         value: formatMoney(totals.amountPaid)
       }
     ),
-    totals.change ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(KeyValue, { label: t("receipt.change"), value: formatMoney(totals.change) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Divider2, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: `${t("receipt.netValue")}:` }),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
-      Cells,
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
+      KeyValue,
       {
-        cells: [
-          { text: "1", width: s * 1.5 },
-          {
-            text: t("receipt.vatRateOf", {
-              rate: Number(tax.vatRate).toFixed(2),
-              base: formatMoney(totals.preTaxAmount)
-            }),
-            flex: 3
-          },
-          { text: formatMoney(totals.preTaxAmount), flex: 2, align: "right" }
-        ]
+        label: `${t("receipt.changeShort")}:`,
+        value: totals.change ? formatMoney(totals.change) : "",
+        bold: true
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { align: "right", children: formatMoney(totals.vatAmount) }),
-    transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Divider2, {}),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: `${t("receipt.customer")} ${transaction.customerName}` })
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { align: "center", bold: true, children: t("receipt.honoredToServe").toUpperCase() }),
+    transaction.customerName ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(import_antd16.Flex, { vertical: true, className: "mt-1", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { bold: true, children: t("receipt.customerInfo") }),
+      /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { bold: true, children: `${t("receipt.customer")}:  ${transaction.customerName}` })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Divider2, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { gap: 8, align: "flex-start", children: [
-      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, className: "shrink-0", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6.5 }),
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: `${t("receipt.invoiceCode")}: ${(transaction.invoiceNo ?? "").slice(-4)}` })
-      ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(import_antd13.Flex, { vertical: true, flex: 1, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: data.footerNote ?? "" }),
-        display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(import_antd13.Flex, { className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 13), height: s * 2.4 }) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Text, { children: `${t("receipt.phone")}: ${store.hotline ?? ""}` })
-      ] })
-    ] })
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(CharLine, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { align: "center", bold: true, children: t("receipt.thanksSeeYou").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Spacer, { size: 6 }),
+    /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { align: "center", children: t("receipt.invoiceSameDay").toUpperCase() }),
+    data.footerNote ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(Text, { align: "center", children: data.footerNote }) : null
   ] });
 };
-var winMartTemplate = {
-  id: "winmart",
-  name: "WinMart / B\xE1ch H\xF3a Xanh layout",
-  description: "Minimart slip, bilingual header, qty \xD7 price lines, pre-tax/VAT split, QR + note",
-  printerStyle: "Arial / Helvetica",
-  component: WinMart,
-  fontId: "arimo" /* arimo */,
-  fontSize: 15,
-  paperWidth: PAPER_WIDTH.mm58 + 16,
-  catalogAccounts: ["winmart", "bach hoa xanh", "bhx"],
-  billId: { source: "cqt", retailer: "winmart" },
+var menaTemplate = {
+  id: "mena",
+  name: "Mena Gourmet Market layout",
+  description: "Times slip, Qu\u1EA7y / NV / S\u1ED1 H\u0110 header, SKU-price-SL-VAT-total rows, no QR",
+  printerStyle: "Times New Roman",
+  component: Mena,
+  fontId: "tinos" /* tinos */,
+  fontSize: 16,
+  paperWidth: PAPER_WIDTH.mm80,
+  catalogAccounts: ["mena"],
+  billId: { source: "receipt", retailer: "mena" },
+  // bill_id = Số HĐ (4 digits) + DDMMYYYY + HHmmss, exactly what the OCR rebuilds from the print
+  barcodeValue: ({ transaction }) => {
+    const stamp = formatDateTime(transaction.dateTime, "YYYYMMDDHHmmss");
+    const invoiceNo = (transaction.invoiceNo ?? "").replace(/\D/g, "").padStart(4, "0").slice(-4);
+    return `${invoiceNo}${stamp.slice(6, 8)}${stamp.slice(4, 6)}${stamp.slice(0, 4)}${stamp.slice(
+      8
+    )}`;
+  },
   fields: [
-    "store.branch",
+    "store.slogan",
+    "store.address",
+    "store.taxCode",
     "store.hotline",
+    "store.website",
+    "transaction.posNo",
+    "transaction.cashier",
     "transaction.invoiceNo",
     "transaction.billId",
-    "transaction.cashier",
+    "transaction.customerName",
     "transaction.paymentMethod",
     "transaction.amountPaid",
-    "transaction.customerName",
     "item.barcode",
     "item.discount",
     "footerNote"
   ],
   defaults: {
     store: {
-      name: "H\u1EA1nhPh\xFAc",
-      /** MSCH: the store's numeric code */
-      branch: "1001",
-      hotline: "024 0000 0000",
+      name: "MARKET M\u1EAAU",
+      slogan: "Your Sample Market",
+      address: "1 \u0110\u01B0\u1EDDng M\u1EABu, P. M\u1EABu, Q.1, HCM",
+      taxCode: "0000000000",
+      hotline: "0900 000 000",
+      website: "www.example.com",
+      logoUrl: "",
+      showLogo: true,
+      logoAlign: "center"
+    },
+    transaction: {
+      posNo: "MGM000001",
+      cashier: "Nh\xE2n Vi\xEAn M\u1EABu",
+      invoiceNo: "0007",
+      customerName: "KH\xC1CH M\u1EAAU",
+      paymentMethod: "ZaloPay"
+    },
+    footerNote: "Vui l\xF2ng gi\u1EEF l\u1EA1i h\xF3a \u0111\u01A1n \u0111\u1EC3 \u0111\u1ED5i tr\u1EA3 h\xE0ng theo ch\xEDnh s\xE1ch c\u1EE7a si\xEAu th\u1ECB\nM\u1ECDi chi ti\u1EBFt quy \u0111\u1ECBnh \u0111\u01B0\u1EE3c ni\xEAm y\u1EBFt t\u1EA1i qu\u1EA7y d\u1ECBch v\u1EE5 kh\xE1ch h\xE0ng"
+  }
+};
+
+// src/components/Bills/templates/WinMart/index.tsx
+var import_antd17 = __toESM(require_lib49());
+var import_jsx_runtime17 = __toESM(require_jsx_runtime());
+var Divider2 = () => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(CharLine, { char: ".", className: "my-1" });
+var Pair = ({ label, value, flex }) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_antd17.Flex, { style: { flex }, className: "min-w-0", children: [
+  /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { bold: true, nowrap: true, children: `${label}:` }),
+  /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { children: ` ${value}` })
+] });
+var WinMart = ({ data, totals, codes, font, t }) => {
+  const { store, transaction, display } = data;
+  const s = font.size;
+  const invoiceNo = codes.billId;
+  const cols = {
+    name: { flex: 4 },
+    price: { flex: 2 },
+    qty: { flex: 1, align: "center" },
+    total: { flex: 2, align: "right" }
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_antd17.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      Logo,
+      {
+        store,
+        fallback: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Wordmark, { text: store.name, size: s * 2.4, letterSpacing: 0, sub: store.slogan })
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Divider2, {}),
+    store.address ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", children: store.address }) : null,
+    store.hotline ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", children: store.hotline }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", size: s * 1.2, bold: true, className: "my-2", children: t("receipt.salesInvoice").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_antd17.Flex, { className: "w-full", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+        Pair,
+        {
+          label: t("receipt.saleDate"),
+          value: formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm"),
+          flex: 3
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Pair, { label: t("receipt.counter"), value: transaction.posNo ?? "", flex: 2 })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_antd17.Flex, { className: "w-full", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Pair, { label: t("receipt.invoiceShort"), value: invoiceNo, flex: 3 }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Pair, { label: t("receipt.salesStaff"), value: transaction.cashier ?? "", flex: 2 })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      Cells,
+      {
+        className: "mt-2",
+        cells: [
+          { text: t("receipt.goods"), ...cols.name, bold: true },
+          { text: t("receipt.unitPrice"), ...cols.price, bold: true },
+          { text: t("receipt.qty"), ...cols.qty, bold: true },
+          { text: t("receipt.amountShort"), ...cols.total, bold: true }
+        ]
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Spacer, { size: s * 0.4 }),
+    totals.lines.map((line) => (
+      // the POS leaves a small gap between items
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(import_antd17.Flex, { vertical: true, style: { marginTop: line.index ? s * 0.45 : 0 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { children: line.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+          Cells,
+          {
+            cells: [
+              { text: line.barcode ?? "", ...cols.name },
+              { text: formatMoney(line.unitPrice), ...cols.price },
+              { text: line.quantity, ...cols.qty },
+              { text: formatMoney(line.unitPrice * line.quantity), ...cols.total }
+            ]
+          }
+        ),
+        line.discount ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KeyValue, { label: t("receipt.promo"), value: `-${formatMoney(line.discount)}` }) : null
+      ] }, line.index)
+    )),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Divider2, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      KeyValue,
+      {
+        label: t("receipt.invoiceValue").toUpperCase(),
+        value: formatMoney(totals.grossAmount),
+        bold: true
+      }
+    ),
+    totals.totalDiscount ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      KeyValue,
+      {
+        label: t("receipt.totalDiscount").toUpperCase(),
+        value: `-${formatMoney(totals.totalDiscount)}`,
+        bold: true
+      }
+    ) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      KeyValue,
+      {
+        label: t("receipt.totalPaymentAmount").toUpperCase(),
+        value: formatMoney(totals.grandTotal),
+        bold: true
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      KeyValue,
+      {
+        label: t("receipt.totalCustomerPaid").toUpperCase(),
+        value: formatMoney(totals.amountPaid),
+        bold: true
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      KeyValue,
+      {
+        label: transaction.paymentMethod || t("receipt.cash"),
+        value: formatMoney(totals.amountPaid)
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+      KeyValue,
+      {
+        label: t("receipt.totalChange").toUpperCase(),
+        value: formatMoney(totals.change),
+        bold: true
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", className: "mt-1", children: `(${t("receipt.pricesIncludeVat")})` }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Divider2, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KeyValue, { label: t("receipt.referenceNo"), value: invoiceNo }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Divider2, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", children: t("receipt.invoiceSameDayBilingual") }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Divider2, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", children: t("receipt.thanksAndSeeYou").toUpperCase() }),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", children: `Hotline: ${store.hotline ?? ""} ${t("receipt.website")}: ${store.website ?? ""}` }),
+    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(import_antd17.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 17), height: s * 3 }) }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Divider2, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Text, { align: "center", children: data.footerNote ?? "" }),
+    display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(import_antd17.Flex, { justify: "center", className: "mt-1", children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 6 }) }) : null
+  ] });
+};
+var winMartTemplate = {
+  id: "winmart",
+  name: "WinMart / WinMart+ layout",
+  description: "H\xD3A \u0110\u01A0N B\xC1N H\xC0NG, barcode / price / qty / total rows, T\u1ED4NG \u2026 block, ref no + QR",
+  printerStyle: "Arial / Helvetica",
+  component: WinMart,
+  fontId: "arimo" /* arimo */,
+  fontSize: 15,
+  paperWidth: PAPER_WIDTH.mm80 - 64,
+  catalogAccounts: ["winmart"],
+  billId: { source: "receipt", retailer: "winmart" },
+  /** HĐ: Quầy + YYMM + 5-digit ticket, e.g. 539901 2401 02790 */
+  barcodeValue: ({ transaction }, random) => `${(transaction.posNo ?? "").replace(/\D/g, "").padStart(6, "0").slice(-6)}${formatDateTime(
+    transaction.dateTime,
+    "YYYYMMDDHHmmss"
+  ).slice(2, 6)}${random.digits(5)}`,
+  fields: [
+    "store.slogan",
+    "store.address",
+    "store.hotline",
+    "store.website",
+    "transaction.billId",
+    "transaction.posNo",
+    "transaction.cashier",
+    "transaction.paymentMethod",
+    "transaction.amountPaid",
+    "item.barcode",
+    "item.discount",
+    "footerNote"
+  ],
+  defaults: {
+    store: {
+      name: "H\u1EA1nhPh\xFAc+",
+      slogan: "T\u01B0\u01A1i ngon m\u1ED7i ng\xE0y",
+      address: "HP 01 \u0110\u01B0\u1EDDng S\u1ED1 1, Ph\u01B0\u1EDDng 1, Qu\u1EADn 1, TP. H\u1EA3i Ph\xF2ng Vi\u1EC7t Nam",
+      hotline: "0240000000-10001",
+      website: "www.example.com",
       /** Default logo image src for this template; empty → text wordmark */
       logoUrl: "",
       showLogo: true,
       logoAlign: "center"
     },
     transaction: {
-      invoiceNo: "100126010100001",
+      posNo: "100001",
       cashier: "00000001",
-      paymentMethod: "VietQR"
+      paymentMethod: "Qu\xE9t M\xE3 QR"
     },
-    footerNote: "Qu\xE9t QR \u0111\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n ho\u1EB7c truy c\u1EADp hoadon.example.com trong 60 ph\xFAt. Xin t\u1EEB ch\u1ED1i ch\u1ECBu tr\xE1ch nhi\u1EC7m n\u1EBFu nh\u1EADp th\xF4ng tin sai."
+    footerNote: "Qu\xFD kh\xE1ch vui l\xF2ng \u0111\xE1nh gi\xE1 ch\u1EA5t l\u01B0\u1EE3ng d\u1ECBch v\u1EE5 t\u1EA1i website https://example.com/danh-gia ho\u1EB7c qu\xE9t m\xE3 QR"
   }
 };
 
 // src/components/Bills/templates/WinMart2026/index.tsx
-var import_antd14 = __toESM(require_lib49());
+var import_antd18 = __toESM(require_lib49());
 
 // src/components/Bills/helpers/random.ts
 var hashSeed = (seed) => {
@@ -163474,88 +164543,89 @@ var createRandom = (seed) => {
 var randomSeed = () => Math.random().toString(36).slice(2, 10);
 
 // src/components/Bills/templates/WinMart2026/index.tsx
-var import_jsx_runtime14 = __toESM(require_jsx_runtime());
+var import_jsx_runtime18 = __toESM(require_jsx_runtime());
 var WinMart2026 = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display } = data;
   const s = font.size;
   const authCode = transaction.lookupCode?.trim().slice(0, 4).toUpperCase() || createRandom(`${display.seed ?? ""}:auth`).alphanumeric(4);
-  const money3 = { flex: 2, align: "right" };
-  return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { vertical: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { align: "flex-start", gap: 8, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { vertical: true, flex: 1, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+  const money4 = { flex: 2, align: "right" };
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_antd18.Flex, { vertical: true, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_antd18.Flex, { align: "flex-start", gap: 8, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_antd18.Flex, { vertical: true, flex: 1, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
           Logo,
           {
             store,
             defaultAlign: "left",
-            fallback: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Wordmark, { text: store.name, size: s * 2.2, letterSpacing: 0 })
+            fallback: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Wordmark, { text: store.name, size: s * 2.2, letterSpacing: 0 })
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { size: s * 1.35, bold: true, children: t("receipt.bill").toUpperCase() })
+        /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Text, { size: s * 1.35, children: t("receipt.bill").toUpperCase() })
       ] }),
-      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(import_antd14.Flex, { className: "shrink-0", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 4.5 }) }) : null
+      display.showQr !== false ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(import_antd18.Flex, { className: "shrink-0", children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(PrintImage, { src: codes.qrDataUrl, width: s * 4.5 }) }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { className: "mt-1", children: `${formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm")}|MSCH:${store.branch ?? ""}|PTT:${transaction.invoiceNo ?? ""}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: `NV:${transaction.cashier ?? ""}|${t("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Text, { className: "mt-1", children: `${formatDateTime(transaction.dateTime, "DD/MM/YYYY HH:mm")}|MSCH:${store.branch ?? ""}|PTT:${transaction.invoiceNo ?? ""}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Text, { children: `NV:${transaction.cashier ?? ""}|${t("receipt.taxAuthorityCode")}: ${codes.taxAuthorityCode}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       Cells,
       {
         className: "mt-1",
         cells: [
           { text: t("receipt.goods"), flex: 3 },
-          { text: t("receipt.promo"), ...money3 },
-          { text: t("receipt.amountShort"), ...money3 }
+          { text: t("receipt.promo"), ...money4 },
+          { text: t("receipt.amountShort"), ...money4 }
         ]
       }
     ),
-    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(import_antd14.Flex, { vertical: true, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: line.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+    totals.lines.map((line) => /* @__PURE__ */ (0, import_jsx_runtime18.jsxs)(import_antd18.Flex, { vertical: true, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
         Cells,
         {
           cells: [
-            // same flex split as the header so KM / T.Tiền line up
-            { text: `${line.quantity} x ${formatMoney(line.unitPrice)}`, flex: 3 },
-            { text: line.discount ? `-${formatMoney(line.discount)}` : "", ...money3 },
-            { text: formatMoney(line.lineTotal), ...money3 }
+            { text: line.title, flex: 3 },
+            { text: line.discount ? `-${formatMoney(line.discount)}` : "", ...money4 },
+            { text: formatMoney(line.lineTotal), ...money4 }
           ]
         }
-      )
+      ),
+      line.quantity !== 1 ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        Cells,
+        {
+          cells: [
+            { text: line.quantity, flex: 1.5 },
+            { text: "x", flex: 1.5, align: "center" },
+            { text: formatMoney(line.unitPrice), ...money4 },
+            { text: "", flex: 2 }
+          ]
+        }
+      ) : null
     ] }, line.index)),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Spacer, { size: 4 }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(CharLine, { className: "my-1" }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
       Cells,
       {
         cells: [
           { text: t("receipt.totalGoods").toUpperCase(), flex: 3, bold: true },
           {
             text: totals.totalDiscount ? `-${formatMoney(totals.totalDiscount)}` : "",
-            ...money3
+            ...money4
           },
-          { text: formatMoney(totals.grandTotal), ...money3, bold: true }
+          { text: formatMoney(totals.grandTotal), ...money4, bold: true }
         ]
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(KeyValue, { label: t("receipt.amountToPay"), value: formatMoney(totals.grandTotal), bold: true }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
-      KeyValue,
-      {
-        label: transaction.paymentMethod || t("receipt.cash"),
-        value: formatMoney(totals.amountPaid)
-      }
-    ),
-    totals.change ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(KeyValue, { label: t("receipt.change"), value: formatMoney(totals.change) }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Spacer, { size: 6 }),
-    /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(Text, { children: `${data.footerNote ?? ""} (${t("receipt.invoiceAuthCode")}: ${authCode}). ${t(
-      "receipt.wrongInfoDisclaimer"
-    )} Hotline: ${store.hotline ?? ""}` }),
-    display.showBarcode !== false ? /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(import_antd14.Flex, { justify: "center", className: "mt-2", children: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(PrintImage, { src: codes.barcodeDataUrl, width: Math.round(s * 15), height: s * 2.6 }) }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(KeyValue, { label: t("receipt.amountToPay"), value: formatMoney(totals.grandTotal) }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(CharLine, { className: "my-1" }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Text, { children: `${data.footerNote ?? ""} (${t(
+      "receipt.invoiceAuthCode"
+    )}: ${authCode}).` }),
+    /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(Text, { children: `${t("receipt.wrongInfoDisclaimer")} Hotline: ${store.hotline ?? ""}` })
   ] });
 };
 var winMart2026Template = {
   id: "winmart-2026",
-  name: "WinMart 2026 layout",
-  description: "Minimart slip, QR beside the title, KM / T.Ti\u1EC1n columns, auth code in the note",
+  name: "WinMart+ small store layout",
+  description: "WinMart+ 2026 slip, QR beside the title, KM / T.Ti\u1EC1n columns, auth code in note",
   printerStyle: "Arial / Helvetica",
   component: WinMart2026,
   fontId: "arimo" /* arimo */,
@@ -163569,8 +164639,6 @@ var winMart2026Template = {
     "transaction.invoiceNo",
     "transaction.billId",
     "transaction.cashier",
-    "transaction.paymentMethod",
-    "transaction.amountPaid",
     "transaction.lookupCode",
     "item.discount",
     "footerNote"
@@ -163588,8 +164656,7 @@ var winMart2026Template = {
     },
     transaction: {
       invoiceNo: "100126010100001",
-      cashier: "00000001",
-      paymentMethod: "VietQR"
+      cashier: "00000001"
     },
     footerNote: "Truy c\u1EADp hoadon.example.com trong 60 ph\xFAt \u0111\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n"
   }
@@ -163605,11 +164672,15 @@ var BILL_TEMPLATES = [
   emartTemplate,
   lotteMartTemplate,
   lotteMartQrTemplate,
+  bachHoaXanhTemplate,
   winMartTemplate,
   winMart2026Template,
   familyMartTemplate,
   farmersMarketTemplate,
-  kingfoodTemplate
+  kingfoodTemplate,
+  anNamGourmetTemplate,
+  menaTemplate,
+  fineLifeTemplate
 ];
 var BILL_TEMPLATE_MAP = Object.fromEntries(
   BILL_TEMPLATES.map((template) => [template.id, template])
@@ -163635,7 +164706,7 @@ var compact = (value, defaults = {}) => (0, import_lodash.pickBy)(
 );
 var encodeInvoiceCode = (bill) => {
   const { defaults } = getBillTemplate(bill.templateId);
-  const store = (0, import_lodash.omit)(bill.store, ["logoUrl", "logoWidth", "logoAlign", "showLogo"]);
+  const store = (0, import_lodash.omit)(bill.store, ["logoUrl", "logoWidth", "logoCrop", "logoAlign", "showLogo"]);
   const packed = {
     t: bill.templateId,
     s: compact(store, defaults.store),
@@ -212893,7 +213964,7 @@ var generateBillCodes = (data) => {
     barcodeValue,
     barcodeDataUrl: svgToDataUrl(barcodeSvg),
     taxAuthorityCode,
-    billId: billIdSource === "cqt" ? taxAuthorityCode : billIdSource ? barcodeValue : "",
+    billId: billIdSource === "cqt" ? taxAuthorityCode : billIdSource === "receipt" ? billIdOverride || randomBarcode : billIdSource ? barcodeValue : "",
     generatedBillId: billIdSource === "cqt" ? presetTaxAuthorityCode : billIdSource ? randomBarcode : ""
   };
 };
@@ -212932,7 +214003,7 @@ var normalizeBillData = (input = {}) => {
     store: { ...defaults.store, ...input.store, name: input.store?.name || defaults.store.name },
     transaction: {
       ...defaults.transaction,
-      dateTime: (/* @__PURE__ */ new Date()).toISOString(),
+      dateTime: toWallClock().toISOString().slice(0, 19),
       ...input.transaction
     },
     items,
@@ -212966,300 +214037,8 @@ var normalizeBillData = (input = {}) => {
   };
 };
 
-// src/locales/en-US/receipt.ts
-var receiptLocale = {
-  "receipt.bill": "Receipt",
-  "receipt.salesInvoice": "Sales receipt",
-  "receipt.retailInvoice": "Retail invoice",
-  "receipt.purchaseSlip": "Purchase receipt",
-  "receipt.supermarketOrder": "Supermarket order",
-  "receipt.description": "Description",
-  "receipt.product": "Product",
-  "receipt.productName": "Item",
-  "receipt.productNameLong": "Product name",
-  "receipt.productCode": "Item code",
-  "receipt.itemPrice": "Item/price",
-  "receipt.quantity": "Quantity",
-  "receipt.qty": "Qty",
-  "receipt.unitPrice": "Unit price",
-  "receipt.price": "Price",
-  "receipt.amount": "Amount",
-  "receipt.amountShort": "Amount",
-  "receipt.money": "Amount",
-  "receipt.promo": "Disc.",
-  "receipt.total": "Total",
-  "receipt.totalAmount": "Total",
-  "receipt.subtotal": "Subtotal",
-  "receipt.totalWithTax": "Total incl. tax",
-  "receipt.totalBeforeTax": "Total before tax",
-  "receipt.netValue": "Net of tax",
-  "receipt.tax": "Tax",
-  "receipt.vatIncludedRate": "Incl. VAT {rate}%",
-  "receipt.vatIncludedAmount": "(VAT {rate}% included: {amount})",
-  "receipt.vatInRate": "of which VAT {rate}%",
-  "receipt.pricesIncludeVat": "Prices include VAT",
-  "receipt.totalDiscount": "Total discount",
-  "receipt.discount": "Discount",
-  "receipt.totalBeforeDiscount": "Total before discount",
-  "receipt.amountDue": "Amount due",
-  "receipt.amountToReceive": "Amount due",
-  "receipt.totalPayment": "Total payment",
-  "receipt.cash": "Cash",
-  "receipt.customerPaid": "Paid",
-  "receipt.amountReceived": "Amount received",
-  "receipt.change": "Change",
-  "receipt.changeShort": "Change",
-  "receipt.changeCash": "Change ({method})",
-  "receipt.paymentMethod": "Payment method",
-  "receipt.cashier": "Cashier",
-  "receipt.staff": "Staff",
-  "receipt.counter": "Counter",
-  "receipt.date": "Date",
-  "receipt.time": "Time",
-  "receipt.invoiceNo": "Receipt no.",
-  "receipt.invoiceNoLong": "Receipt no.",
-  "receipt.transactionNo": "Transaction no.",
-  "receipt.transactionCode": "Txn code",
-  "receipt.taxCode": "Tax code",
-  "receipt.phone": "Tel",
-  "receipt.salesLocation": "Location",
-  "receipt.customer": "Customer",
-  "receipt.customerShort": "Customer",
-  "receipt.walkIn": "Walk-in customer",
-  "receipt.memberName": "Member",
-  "receipt.memberCard": "Member card",
-  "receipt.memberId": "Member ID",
-  "receipt.cardNo": "Card no.",
-  "receipt.points": "Points",
-  "receipt.currentPoints": "Current points",
-  "receipt.pointsUsed": "Points used",
-  "receipt.pointsNote": "(Points at time of printing)",
-  "receipt.loyalty": "Loyalty member",
-  "receipt.fullName": "Name",
-  "receipt.itemCount": "Number of items",
-  "receipt.totalQuantity": "Total quantity",
-  "receipt.totalItems": "Total items",
-  "receipt.thanks": "Thank you",
-  "receipt.thanksShort": "Thank you for shopping!",
-  "receipt.lookupCode": "Lookup code",
-  "receipt.trackingCode": "Tracking code",
-  "receipt.scanQrInvoice": "Scan the QR code above\nto request an e-invoice",
-  "receipt.scanQrInvoiceSide": "Scan the QR or visit {site} within 60 minutes for an invoice.",
-  "receipt.scanQrVat": "This receipt can be exchanged for a VAT invoice within 2 hours of payment. Please scan the QR code to request it",
-  "receipt.productCodeShort": "Item code",
-  "receipt.unitPriceShort": "Price",
-  "receipt.amountTendered": "Tendered",
-  "receipt.amountCollected": "Amount received",
-  "receipt.changeReturned": "Change",
-  "receipt.itemLines": "Lines",
-  "receipt.soldQty": "Total qty",
-  "receipt.memberSavings": "Save more with a membership card",
-  "receipt.scanQrFanpage": "Scan the QR code and visit our Fanpage for the latest promotions",
-  "receipt.scanQrFeedback": "Please share your feedback by scanning the QR code",
-  "receipt.scanQrInvoiceSite": "To get a VAT invoice, scan the QR code to visit {site} and fill in your details on the day of purchase",
-  "receipt.updateInvoiceInfo": "To update invoice information, please visit: {site}",
-  "receipt.saleDate": "Sale date",
-  "receipt.printDate": "Printed",
-  "receipt.feedbackHotline": "Feedback hotline",
-  "receipt.openingHours": "Opening hours",
-  "receipt.taxable": "Taxable amount",
-  "receipt.vatAmount": "Value added tax",
-  "receipt.totalTax": "Total tax",
-  "receipt.store": "Store",
-  "receipt.terminal": "Terminal",
-  "receipt.itemsQty": "Qty",
-  "receipt.cardHolder": "Cardholder",
-  "receipt.change.due": "Change due",
-  "receipt.website": "Website",
-  "receipt.percentOf": "% of",
-  "receipt.phoneLong": "Tel",
-  "receipt.memberNo": "Member No",
-  "receipt.ticket": "Ticket",
-  "receipt.unitDefault": "pc",
-  "receipt.tel": "Tel",
-  "receipt.pointsStar": "Points(*)",
-  "receipt.memberCardLong": "Member card",
-  "receipt.phoneFull": "Phone",
-  "receipt.pointSave": "*** POINT SAVE ***",
-  "receipt.memberCode": "Member no.",
-  "receipt.taxAuthorityCode": "Tax auth. code",
-  "receipt.invoiceCode": "Receipt code",
-  "receipt.totalQtyTotal": "Qty/Total",
-  "receipt.totalDiscountShort": "Total discount",
-  "receipt.dateTimeLine": "Date: {date} - Time: {time}",
-  "receipt.descriptionBilingual": "Description",
-  "receipt.totalVnd": "Total VND",
-  "receipt.vatRateOf": "{rate} % of {base}",
-  "receipt.goods": "Item",
-  "receipt.totalGoods": "Goods total",
-  "receipt.amountToPay": "Amount to pay",
-  "receipt.invoiceAuthCode": "Invoice auth code",
-  "receipt.wrongInfoDisclaimer": "We are not responsible for incorrect information.",
-  "receipt.address": "Address",
-  "receipt.phoneAbbr": "Tel",
-  "receipt.dateLongLine": "Date {day}/{month}/{year} - Time: {time}",
-  "receipt.totalQtyShort": "Total quantity",
-  "receipt.invoiceDiscount": "Invoice discount",
-  "receipt.invoiceDetails": "Invoice details",
-  "receipt.receiptCode": "Receipt code",
-  "receipt.samplePageNotice": "Sample page for OCR testing. Not valid for payment or invoicing.",
-  "receipt.vatInvoiceUnavailable": "Sample page: VAT invoices cannot be issued."
-};
-
-// src/locales/vi-VN/receipt.ts
-var receiptLocale2 = {
-  "receipt.bill": "Phi\u1EBFu t\xEDnh ti\u1EC1n",
-  "receipt.salesInvoice": "H\xF3a \u0111\u01A1n b\xE1n h\xE0ng",
-  "receipt.retailInvoice": "H\xF3a \u0111\u01A1n b\xE1n l\u1EBB",
-  "receipt.purchaseSlip": "Phi\u1EBFu mua h\xE0ng",
-  "receipt.supermarketOrder": "\u0110\u01A1n h\xE0ng si\xEAu th\u1ECB",
-  "receipt.description": "M\xF4 t\u1EA3",
-  "receipt.product": "S\u1EA3n ph\u1EA9m",
-  "receipt.productName": "T\xEAn h\xE0ng",
-  "receipt.productNameLong": "T\xEAn s\u1EA3n ph\u1EA9m",
-  "receipt.productCode": "M\xE3 h\xE0ng",
-  "receipt.itemPrice": "M\u1EB7t h\xE0ng/gi\xE1",
-  "receipt.quantity": "S\u1ED1 l\u01B0\u1EE3ng",
-  "receipt.qty": "SL",
-  "receipt.unitPrice": "\u0110\u01A1n gi\xE1",
-  "receipt.price": "Gi\xE1",
-  "receipt.amount": "Th\xE0nh ti\u1EC1n",
-  "receipt.amountShort": "T.Ti\u1EC1n",
-  "receipt.money": "S\u1ED1 ti\u1EC1n",
-  "receipt.promo": "KM",
-  "receipt.total": "T\u1ED5ng c\u1ED9ng",
-  "receipt.totalAmount": "T\u1ED5ng ti\u1EC1n",
-  "receipt.subtotal": "T\u1ED5ng s\u1ED1",
-  "receipt.totalWithTax": "T\u1ED5ng ti\u1EC1n c\xF3 thu\u1EBF",
-  "receipt.totalBeforeTax": "T\u1ED5ng ti\u1EC1n ch\u01B0a thu\u1EBF",
-  "receipt.netValue": "G.tr\u1ECB ch\u01B0a thu\u1EBF",
-  "receipt.tax": "Ti\u1EC1n thu\u1EBF",
-  "receipt.vatIncludedRate": "Bao g\u1ED3m thu\u1EBF GTGT {rate}%",
-  "receipt.vatIncludedAmount": "(\u0110\xE3 bao g\u1ED3m VAT {rate}%: {amount})",
-  "receipt.vatInRate": "Trong \u0111\xF3 VAT {rate}%",
-  "receipt.pricesIncludeVat": "Gi\xE1 tr\xEAn \u0111\xE3 bao g\u1ED3m thu\u1EBF GTGT",
-  "receipt.totalDiscount": "T\u1ED5ng ti\u1EC1n gi\u1EA3m gi\xE1",
-  "receipt.discount": "Chi\u1EBFt kh\u1EA5u",
-  "receipt.totalBeforeDiscount": "T\u1ED5ng ti\u1EC1n tr\u01B0\u1EDBc chi\u1EBFt kh\u1EA5u",
-  "receipt.amountDue": "T\u1ED5ng th\xE0nh ti\u1EC1n ph\u1EA3i thanh to\xE1n",
-  "receipt.amountToReceive": "S\u1ED1 ti\u1EC1n s\u1EBD nh\u1EADn",
-  "receipt.totalPayment": "T\u1ED5ng thanh to\xE1n",
-  "receipt.cash": "Ti\u1EC1n m\u1EB7t",
-  "receipt.customerPaid": "Kh\xE1ch tr\u1EA3",
-  "receipt.amountReceived": "T\u1ED5ng ti\u1EC1n thu c\u1EE7a qu\xFD kh\xE1ch",
-  "receipt.change": "Ti\u1EC1n th\u1ED1i l\u1EA1i",
-  "receipt.changeShort": "Ti\u1EC1n th\u1EEBa",
-  "receipt.changeCash": "Tr\u1EA3 l\u1EA1i ({method})",
-  "receipt.paymentMethod": "Ph\u01B0\u01A1ng th\u1EE9c thanh to\xE1n",
-  "receipt.cashier": "Thu ng\xE2n",
-  "receipt.staff": "NV",
-  "receipt.counter": "Qu\u1EA7y",
-  "receipt.date": "Ng\xE0y",
-  "receipt.time": "Gi\u1EDD",
-  "receipt.invoiceNo": "S\u1ED1 H\u0110",
-  "receipt.invoiceNoLong": "S\u1ED1 h\xF3a \u0111\u01A1n",
-  "receipt.transactionNo": "S\u1ED1 giao d\u1ECBch",
-  "receipt.transactionCode": "M\xE3 GD",
-  "receipt.taxCode": "M\xE3 s\u1ED1 thu\u1EBF",
-  "receipt.phone": "\u0110T",
-  "receipt.salesLocation": "\u0110\u1ECBa \u0111i\u1EC3m b\xE1n",
-  "receipt.customer": "Kh\xE1ch h\xE0ng",
-  "receipt.customerShort": "Kh\xE1ch",
-  "receipt.walkIn": "Kh\xE1ch l\u1EBB",
-  "receipt.memberName": "T\xEAn th\xE0nh vi\xEAn",
-  "receipt.memberCard": "M\xE3 th\u1EBB th\xE0nh vi\xEAn",
-  "receipt.memberId": "M\xE3 th\xE0nh vi\xEAn",
-  "receipt.cardNo": "S\u1ED1 th\u1EBB",
-  "receipt.points": "\u0110i\u1EC3m t\xEDch l\u0169y",
-  "receipt.currentPoints": "\u0110i\u1EC3m t\xEDch l\u0169y hi\u1EC7n t\u1EA1i",
-  "receipt.pointsUsed": "\u0110i\u1EC3m thanh to\xE1n trong giao d\u1ECBch",
-  "receipt.pointsNote": "(S\u1ED1 \u0111i\u1EC3m th\u1EC3 hi\u1EC7n t\u1EA1i th\u1EDDi \u0111i\u1EC3m in bill)",
-  "receipt.loyalty": "Th\xF4ng tin kh\xE1ch h\xE0ng th\xE2n thi\u1EBFt",
-  "receipt.fullName": "H\u1ECD t\xEAn",
-  "receipt.itemCount": "S\u1ED1 l\u01B0\u1EE3ng m\u1EB7t h\xE0ng",
-  "receipt.totalQuantity": "T\u1ED5ng s\u1ED1 l\u01B0\u1EE3ng h\xE0ng",
-  "receipt.totalItems": "T\u1ED5ng s\u1ED1 h\xE0ng S\u1ED1 l\u01B0\u1EE3ng",
-  "receipt.thanks": "C\u1EA3m \u01A1n Qu\xFD kh\xE1ch",
-  "receipt.thanksShort": "Xin c\u1EA3m \u01A1n qu\xFD kh\xE1ch!",
-  "receipt.lookupCode": "M\xE3 tra c\u1EE9u",
-  "receipt.trackingCode": "M\xE3 tra c\u1EE9u/Tracking code",
-  "receipt.scanQrInvoice": "\u0110\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n \u0111i\u1EC7n t\u1EED\nvui l\xF2ng qu\xE9t QR code ph\xEDa tr\xEAn",
-  "receipt.scanQrInvoiceSide": "Qu\xE9t QR \u0111\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n ho\u1EB7c truy c\u1EADp {site} trong 60 ph\xFAt.",
-  "receipt.scanQrVat": "Phi\u1EBFu n\xE0y c\xF3 gi\xE1 tr\u1ECB xu\u1EA5t h\xF3a \u0111\u01A1n GTGT trong v\xF2ng 02 gi\u1EDD k\u1EC3 t\u1EEB th\u1EDDi \u0111i\u1EC3m thanh to\xE1n. Qu\xFD kh\xE1ch vui l\xF2ng qu\xE9t m\xE3 QR \u0111\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n GTGT",
-  "receipt.productCodeShort": "M\xE3 sp",
-  "receipt.unitPriceShort": "\u0110gi\xE1",
-  "receipt.amountTendered": "Ti\u1EC1n nh\u1EADn",
-  "receipt.amountCollected": "S\u1ED1 ti\u1EC1n \u0111\xE3 nh\u1EADn",
-  "receipt.changeReturned": "Ti\u1EC1n tr\u1EA3 l\u1EA1i",
-  "receipt.itemLines": "Ts\u1ED1 m\u1EB7t/h",
-  "receipt.soldQty": "T\u1ED5ng sl bh\xE0ng",
-  "receipt.memberSavings": "Ti\u1EBFt ki\u1EC7m h\u01A1n khi s\u1EED d\u1EE5ng th\u1EBB th\xE0nh vi\xEAn",
-  "receipt.scanQrFanpage": "Qu\xE9t QR code v\xE0 gh\xE9 Fanpage \u0111\u1EC3 bi\u1EBFt th\xEAm th\xF4ng tin khuy\u1EBFn m\xE3i",
-  "receipt.scanQrFeedback": "Vui l\xF2ng qu\xE9t m\xE3 QR \u0111\u1EC3 chia s\u1EBB \xFD ki\u1EBFn c\u1EE7a b\u1EA1n",
-  "receipt.scanQrInvoiceSite": "\u0110\u1EC3 xu\u1EA5t h\xF3a \u0111\u01A1n VAT, vui l\xF2ng qu\xE9t QR code \u0111\u1EC3 truy c\u1EADp {site} v\xE0 \u0111i\u1EC1n th\xF4ng tin trong ng\xE0y mua h\xE0ng",
-  "receipt.updateInvoiceInfo": "\u0110\u1EC3 c\u1EADp nh\u1EADt th\xF4ng tin xu\u1EA5t h\xF3a \u0111\u01A1n, qu\xFD kh\xE1ch vui l\xF2ng truy c\u1EADp: {site}",
-  "receipt.saleDate": "Ng\xE0y b\xE1n",
-  "receipt.printDate": "Ng\xE0y in",
-  "receipt.feedbackHotline": "T\u1ED5ng \u0111\xE0i g\xF3p \xFD/ khi\u1EBFu n\u1EA1i",
-  "receipt.openingHours": "Gi\u1EDD m\u1EDF c\u1EEDa",
-  "receipt.taxable": "S\u1ED1 ti\u1EC1n h\u1EA1ng m\u1EE5c \u0111\xE1nh thu\u1EBF",
-  "receipt.vatAmount": "Thu\u1EBF gi\xE1 tr\u1ECB gia t\u0103ng",
-  "receipt.totalTax": "T\u1ED5ng s\u1ED1 thu\u1EBF",
-  "receipt.store": "C\u1EEDa h\xE0ng",
-  "receipt.terminal": "M\xE1y",
-  "receipt.itemsQty": "S\u1ED1 l\u01B0\u1EE3ng",
-  "receipt.cardHolder": "T\xEAn kh\xE1ch",
-  "receipt.change.due": "Ti\u1EC1n th\u1ED1i",
-  "receipt.website": "Website",
-  "receipt.percentOf": "%c\u1EE7a",
-  "receipt.phoneLong": "S\u1ED1 \u0110T",
-  "receipt.memberNo": "The 1 No",
-  "receipt.ticket": "Ticket",
-  "receipt.unitDefault": "C\xE1i",
-  "receipt.tel": "Tel",
-  "receipt.pointsStar": "\u0110i\u1EC3m t\xEDch l\u0169y(*)",
-  "receipt.memberCardLong": "M\xE3 th\u1EBB H\u1ED9i vi\xEAn",
-  "receipt.phoneFull": "\u0110i\u1EC7n tho\u1EA1i",
-  "receipt.pointSave": "*** POINT SAVE ***",
-  "receipt.memberCode": "M\xE3 s\u1ED1",
-  "receipt.taxAuthorityCode": "M\xE3 CQT",
-  "receipt.invoiceCode": "M\xE3 H\u0110",
-  "receipt.totalQtyTotal": "T\u1ED5ng s\u1ED1/T\u1ED5ng c\u1ED9ng",
-  "receipt.totalDiscountShort": "T\u1ED5ng chi\u1EBFt kh\u1EA5u",
-  "receipt.dateTimeLine": "Ng\xE0y: {date} - Gi\u1EDD: {time}",
-  "receipt.descriptionBilingual": "Description",
-  "receipt.totalVnd": "T\u1ED5ng c\u1ED9ng VND",
-  "receipt.vatRateOf": "{rate} % c\u1EE7a {base}",
-  "receipt.goods": "M\u1EB7t h\xE0ng",
-  "receipt.totalGoods": "T\u1ED5ng ti\u1EC1n h\xE0ng",
-  "receipt.amountToPay": "Ti\u1EC1n c\u1EA7n thanh to\xE1n",
-  "receipt.invoiceAuthCode": "M\xE3 x\xE1c th\u1EF1c H\u0110",
-  "receipt.wrongInfoDisclaimer": "Th\xF4ng tin sai, xin mi\u1EC5n ch\u1ECBu tr\xE1ch nhi\u1EC7m.",
-  "receipt.address": "\u0110\u1ECBa ch\u1EC9",
-  "receipt.phoneAbbr": "S\u0110T",
-  "receipt.dateLongLine": "Ng\xE0y {day} th\xE1ng {month} n\u0103m {year} - Gi\u1EDD: {time}",
-  "receipt.totalQtyShort": "T\u1ED5ng s\u1ED1 l\u01B0\u1EE3ng",
-  "receipt.invoiceDiscount": "Gi\u1EA3m gi\xE1 h\xF3a \u0111\u01A1n",
-  "receipt.invoiceDetails": "Chi ti\u1EBFt h\xF3a \u0111\u01A1n",
-  "receipt.receiptCode": "M\xE3 phi\u1EBFu",
-  "receipt.samplePageNotice": "Trang m\u1EABu d\xF9ng \u0111\u1EC3 ki\u1EC3m th\u1EED OCR, kh\xF4ng c\xF3 gi\xE1 tr\u1ECB thanh to\xE1n hay xu\u1EA5t h\xF3a \u0111\u01A1n.",
-  "receipt.vatInvoiceUnavailable": "Trang m\u1EABu: kh\xF4ng xu\u1EA5t \u0111\u01B0\u1EE3c h\xF3a \u0111\u01A1n GTGT."
-};
-
-// src/components/Bills/helpers/receipt-text.ts
-var DICTIONARIES = { vi: receiptLocale2, en: receiptLocale };
-var createReceiptT = (lang = "vi") => {
-  const dictionary = DICTIONARIES[lang] ?? receiptLocale2;
-  const t = ((key, values) => (dictionary[key] ?? receiptLocale2[key] ?? key).replace(
-    /\{(\w+)\}/g,
-    (_, name) => values?.[name] === void 0 ? `{${name}}` : String(values[name])
-  ));
-  t.lang = lang;
-  return t;
-};
-
 // src/components/Bills/shared/Watermark.tsx
-var import_jsx_runtime15 = __toESM(require_jsx_runtime());
+var import_jsx_runtime19 = __toESM(require_jsx_runtime());
 var clamp = (value, { min, max: max2, default: fallback }) => Math.min(max2, Math.max(min, Number.isFinite(value) ? value : fallback));
 var resolveWatermark = (options = {}) => {
   const custom = (options.text ?? "").trim() || WATERMARK_LIMITS.defaultText;
@@ -213394,7 +214173,7 @@ async function invoice_default(req, res) {
 
 // src/.umi/api/invoice.ts
 var import_apiRoute = __toESM(require_apiRoute());
-var apiRoutes = [{ "path": "catalog/products", "id": "catalog/products", "file": "catalog/products.ts", "absPath": "/catalog/products", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\n\nimport { stripDiacritics } from '@/components/Bills/helpers/calc';\nimport { BUILT_IN_CATALOG } from '@/const/catalog';\n\nconst fold = (text: string) => stripDiacritics(text).toLowerCase();\n\n/** GET /api/catalog/products?keyword= \u2014 built-in sample products */\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\n  const keyword = fold(String(req.query.keyword ?? ''));\n  const products: API.TCatalogProduct[] = BUILT_IN_CATALOG.map((product, index) => ({\n    ...product,\n    id: `built-in:${index}`,\n    source: 'built-in',\n  })).filter(\n    (product) =>\n      !keyword || fold(product.title).includes(keyword) || product.barcode.includes(keyword),\n  );\n  res.status(200).json(products);\n}\n" }, { "path": "bills/render", "id": "bills/render", "file": "bills/render.ts", "absPath": "/bills/render", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\n\nimport type { TDeepPartialBill } from '@/components/Bills/helpers/normalize';\nimport { BILL_TEMPLATES } from '@/components/Bills/registry';\nimport { billFromQuery, mergeBill } from '@/utils/bill-query';\nimport { renderBill } from '@/utils/render-bill';\n\nconst MAX_ITEMS = 200;\n\ntype TRenderInput = TDeepPartialBill & { scale?: string | number; format?: string };\n\nconst decodePayload = (payload: string) =>\n  JSON.parse(\n    Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf-8'),\n  );\n\n// umi's `req.query` splits the raw URL without decoding it (accents, spaces, JSON break)\nconst searchParamsOf = (req: UmiApiRequest) =>\n  new URL(req.url ?? '', 'http://localhost').searchParams;\n\n/**\n * Legacy shortcuts, kept so old links still work:\n *   template, vat, seed, language (vi|en), name, logo (image URL), cashier, invoice, billId,\n *   qr, barcode, items (JSON array)\n */\nconst fromShortcuts = (params: URLSearchParams): TDeepPartialBill => {\n  const get = (key: string) => params.get(key) || undefined;\n  const items = get('items');\n  const language = get('language');\n  return {\n    ...(get('template') ? { templateId: get('template') } : {}),\n    store: {\n      ...(get('name') ? { name: get('name') } : {}),\n      ...(get('logo') ? { logoUrl: get('logo') } : {}),\n    },\n    transaction: {\n      ...(get('cashier') ? { cashier: get('cashier') } : {}),\n      ...(get('invoice') ? { invoiceNo: get('invoice') } : {}),\n      ...(get('billId') ? { billId: get('billId') } : {}),\n    },\n    tax: get('vat') ? { vatRate: Number(get('vat')) } : {},\n    display: {\n      ...(get('seed') ? { seed: get('seed') } : {}),\n      ...(get('qr') ? { qrText: get('qr') } : {}),\n      ...(get('barcode') ? { barcodeText: get('barcode') } : {}),\n      ...(language === 'en' || language === 'vi' ? { language } : {}),\n    },\n    ...(items ? { items: JSON.parse(items) } : {}),\n  };\n};\n\n/**\n * GET takes everything POST does, in two ways: `data` (the POST body as URL-encoded JSON) or\n * dotted params (`templateId=\u2026&store.name=\u2026&items.0.title=\u2026`, what \"Copy API link\" builds).\n * Later layers win: `payload` (legacy base64url JSON) \u2192 `data` \u2192 legacy shortcuts \u2192 dotted params.\n */\nconst fromQuery = (params: URLSearchParams): TRenderInput => {\n  const get = (key: string) => params.get(key) || undefined;\n  const payload = get('payload');\n  const data = get('data');\n  const layers: TRenderInput[] = [\n    payload ? decodePayload(payload) : {},\n    // URLSearchParams has already percent-decoded it\n    data ? JSON.parse(data) : {},\n    fromShortcuts(params),\n    billFromQuery(params) ?? {},\n  ];\n  const merged = layers.reduce<TRenderInput>((acc, layer) => mergeBill(acc, layer), {});\n  return {\n    ...merged,\n    scale: get('scale') ?? merged.scale,\n    format: get('format') ?? merged.format,\n  };\n};\n\n/**\n * GET|POST /api/bills/render \u2192 image/png (or image/svg+xml with format=svg)\n * GET /api/bills/render?list=templates \u2192 available template ids\n */\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\n  try {\n    const params = searchParamsOf(req);\n    if (params.get('list') === 'templates') {\n      res.status(200).json(\n        BILL_TEMPLATES.map(({ id, name, description, printerStyle, fields }) => ({\n          id,\n          name,\n          description,\n          printerStyle,\n          fields,\n        })),\n      );\n      return;\n    }\n\n    let input: TRenderInput;\n    if (req.method === 'POST') {\n      // umi has already read the body before calling the handler\n      input = typeof req.body === 'string' ? JSON.parse(req.body) : req.body ?? {};\n    } else {\n      input = fromQuery(params);\n    }\n\n    if ((input.items?.length ?? 0) > MAX_ITEMS) {\n      res.status(400).json({ message: `At most ${MAX_ITEMS} items per bill.` });\n      return;\n    }\n\n    const { scale, format, ...bill } = input;\n    const result = await renderBill(bill, {\n      scale: Number(scale) || undefined,\n      format: format === 'svg' ? 'svg' : 'png',\n    });\n\n    res\n      .status(200)\n      .header('Content-Type', result.contentType)\n      .header('Cache-Control', 'no-store')\n      .header('X-Bill-Template', result.data.templateId)\n      .header('X-Bill-Seed', String(result.data.display.seed))\n      .end(result.body);\n  } catch (error: any) {\n    res.status(400).json({ message: error?.message ?? 'Render failed' });\n  }\n}\n" }, { "path": "image-proxy", "id": "image-proxy", "file": "image-proxy.ts", "absPath": "/image-proxy", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\n\nconst MAX_BYTES = 10 * 1024 * 1024;\nconst PRIVATE_HOST =\n  /^(localhost|0\\.0\\.0\\.0|127\\.|10\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2\\d|3[01])\\.|\\[?::1\\]?$|\\[?f[cd])/i;\n\n/**\n * GET /api/image-proxy?url= \u2014 re-serves a remote image from our own origin.\n * html-to-image (projector texture, PNG export) has to read the logo's pixels,\n * which the browser blocks for hosts that don't send Access-Control-Allow-Origin.\n */\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\n  let target: URL;\n  try {\n    // req.query leaves values percent-encoded, so read the decoded param from the raw URL\n    const search = String(req.url ?? '').split('?')[1] ?? '';\n    target = new URL(new URLSearchParams(search).get('url') ?? '');\n  } catch {\n    res.status(400).json({ message: 'Invalid url' });\n    return;\n  }\n  if (!/^https?:$/.test(target.protocol) || PRIVATE_HOST.test(target.hostname)) {\n    res.status(400).json({ message: 'Only public http(s) URLs are allowed' });\n    return;\n  }\n\n  try {\n    const upstream = await fetch(target, { redirect: 'follow' });\n    const contentType = upstream.headers.get('content-type') ?? '';\n    if (!upstream.ok || !contentType.startsWith('image/')) {\n      res.status(502).json({ message: `Upstream returned ${upstream.status} ${contentType}` });\n      return;\n    }\n    const body = Buffer.from(await upstream.arrayBuffer());\n    if (body.length > MAX_BYTES) {\n      res.status(413).json({ message: `Image is larger than ${MAX_BYTES / 1024 / 1024} MB` });\n      return;\n    }\n    res\n      .status(200)\n      .header('Content-Type', contentType)\n      .header('Cache-Control', 'public, max-age=86400')\n      .header('Access-Control-Allow-Origin', '*')\n      .end(body);\n  } catch (error: any) {\n    res.status(502).json({ message: error?.message ?? 'Fetch failed' });\n  }\n}\n" }, { "path": "invoice", "id": "invoice", "file": "invoice.ts", "absPath": "/invoice", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\n\nimport { decodeInvoiceCode } from '@/components/Bills/helpers/invoice-link';\nimport { buildInvoicePage } from '@/utils/invoice-page';\n\nconst MAX_ITEMS = 200;\n\n/** GET /api/invoice?c=<code> \u2192 the SAMPLE invoice-details page a receipt QR opens. */\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\n  const code = new URL(req.url ?? '', 'http://localhost').searchParams.get('c') ?? '';\n  try {\n    const bill = decodeInvoiceCode(code);\n    if ((bill.items?.length ?? 0) > MAX_ITEMS) throw new Error('Too many items');\n    res\n      .status(200)\n      .header('Content-Type', 'text/html; charset=utf-8')\n      .header('X-Robots-Tag', 'noindex, nofollow')\n      .header('Cache-Control', 'public, max-age=86400')\n      .end(buildInvoicePage(bill));\n  } catch {\n    res.status(404).header('Content-Type', 'text/plain; charset=utf-8').end('Invoice not found');\n  }\n}\n" }];
+var apiRoutes = [{ "path": "catalog/products", "id": "catalog/products", "file": "catalog/products.ts", "absPath": "/catalog/products", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\r\n\r\nimport { stripDiacritics } from '@/components/Bills/helpers/calc';\r\nimport { BUILT_IN_CATALOG } from '@/const/catalog';\r\n\r\nconst fold = (text: string) => stripDiacritics(text).toLowerCase();\r\n\r\n/** GET /api/catalog/products?keyword= \u2014 built-in sample products */\r\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\r\n  const keyword = fold(String(req.query.keyword ?? ''));\r\n  const products: API.TCatalogProduct[] = BUILT_IN_CATALOG.map((product, index) => ({\r\n    ...product,\r\n    id: `built-in:${index}`,\r\n    source: 'built-in',\r\n  })).filter(\r\n    (product) =>\r\n      !keyword || fold(product.title).includes(keyword) || product.barcode.includes(keyword),\r\n  );\r\n  res.status(200).json(products);\r\n}\r\n" }, { "path": "bills/render", "id": "bills/render", "file": "bills/render.ts", "absPath": "/bills/render", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\r\n\r\nimport type { TDeepPartialBill } from '@/components/Bills/helpers/normalize';\r\nimport { BILL_TEMPLATES } from '@/components/Bills/registry';\r\nimport { billFromQuery, mergeBill } from '@/utils/bill-query';\r\nimport { renderBill } from '@/utils/render-bill';\r\n\r\nconst MAX_ITEMS = 200;\r\n\r\ntype TRenderInput = TDeepPartialBill & { scale?: string | number; format?: string };\r\n\r\nconst decodePayload = (payload: string) =>\r\n  JSON.parse(\r\n    Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf-8'),\r\n  );\r\n\r\n// umi's `req.query` splits the raw URL without decoding it (accents, spaces, JSON break)\r\nconst searchParamsOf = (req: UmiApiRequest) =>\r\n  new URL(req.url ?? '', 'http://localhost').searchParams;\r\n\r\n/**\r\n * Legacy shortcuts, kept so old links still work:\r\n *   template, vat, seed, language (vi|en), name, logo (image URL), cashier, invoice, billId,\r\n *   qr, barcode, items (JSON array)\r\n */\r\nconst fromShortcuts = (params: URLSearchParams): TDeepPartialBill => {\r\n  const get = (key: string) => params.get(key) || undefined;\r\n  const items = get('items');\r\n  const language = get('language');\r\n  return {\r\n    ...(get('template') ? { templateId: get('template') } : {}),\r\n    store: {\r\n      ...(get('name') ? { name: get('name') } : {}),\r\n      ...(get('logo') ? { logoUrl: get('logo') } : {}),\r\n    },\r\n    transaction: {\r\n      ...(get('cashier') ? { cashier: get('cashier') } : {}),\r\n      ...(get('invoice') ? { invoiceNo: get('invoice') } : {}),\r\n      ...(get('billId') ? { billId: get('billId') } : {}),\r\n    },\r\n    tax: get('vat') ? { vatRate: Number(get('vat')) } : {},\r\n    display: {\r\n      ...(get('seed') ? { seed: get('seed') } : {}),\r\n      ...(get('qr') ? { qrText: get('qr') } : {}),\r\n      ...(get('barcode') ? { barcodeText: get('barcode') } : {}),\r\n      ...(language === 'en' || language === 'vi' ? { language } : {}),\r\n    },\r\n    ...(items ? { items: JSON.parse(items) } : {}),\r\n  };\r\n};\r\n\r\n/**\r\n * GET takes everything POST does, in two ways: `data` (the POST body as URL-encoded JSON) or\r\n * dotted params (`templateId=\u2026&store.name=\u2026&items.0.title=\u2026`, what \"Copy API link\" builds).\r\n * Later layers win: `payload` (legacy base64url JSON) \u2192 `data` \u2192 legacy shortcuts \u2192 dotted params.\r\n */\r\nconst fromQuery = (params: URLSearchParams): TRenderInput => {\r\n  const get = (key: string) => params.get(key) || undefined;\r\n  const payload = get('payload');\r\n  const data = get('data');\r\n  const layers: TRenderInput[] = [\r\n    payload ? decodePayload(payload) : {},\r\n    // URLSearchParams has already percent-decoded it\r\n    data ? JSON.parse(data) : {},\r\n    fromShortcuts(params),\r\n    billFromQuery(params) ?? {},\r\n  ];\r\n  const merged = layers.reduce<TRenderInput>((acc, layer) => mergeBill(acc, layer), {});\r\n  return {\r\n    ...merged,\r\n    scale: get('scale') ?? merged.scale,\r\n    format: get('format') ?? merged.format,\r\n  };\r\n};\r\n\r\n/**\r\n * GET|POST /api/bills/render \u2192 image/png (or image/svg+xml with format=svg)\r\n * GET /api/bills/render?list=templates \u2192 available template ids\r\n */\r\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\r\n  try {\r\n    const params = searchParamsOf(req);\r\n    if (params.get('list') === 'templates') {\r\n      res.status(200).json(\r\n        BILL_TEMPLATES.map(({ id, name, description, printerStyle, fields }) => ({\r\n          id,\r\n          name,\r\n          description,\r\n          printerStyle,\r\n          fields,\r\n        })),\r\n      );\r\n      return;\r\n    }\r\n\r\n    let input: TRenderInput;\r\n    if (req.method === 'POST') {\r\n      // umi has already read the body before calling the handler\r\n      input = typeof req.body === 'string' ? JSON.parse(req.body) : req.body ?? {};\r\n    } else {\r\n      input = fromQuery(params);\r\n    }\r\n\r\n    if ((input.items?.length ?? 0) > MAX_ITEMS) {\r\n      res.status(400).json({ message: `At most ${MAX_ITEMS} items per bill.` });\r\n      return;\r\n    }\r\n\r\n    const { scale, format, ...bill } = input;\r\n    const result = await renderBill(bill, {\r\n      scale: Number(scale) || undefined,\r\n      format: format === 'svg' ? 'svg' : 'png',\r\n    });\r\n\r\n    res\r\n      .status(200)\r\n      .header('Content-Type', result.contentType)\r\n      .header('Cache-Control', 'no-store')\r\n      .header('X-Bill-Template', result.data.templateId)\r\n      .header('X-Bill-Seed', String(result.data.display.seed))\r\n      .end(result.body);\r\n  } catch (error: any) {\r\n    res.status(400).json({ message: error?.message ?? 'Render failed' });\r\n  }\r\n}\r\n" }, { "path": "image-proxy", "id": "image-proxy", "file": "image-proxy.ts", "absPath": "/image-proxy", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\n\nconst MAX_BYTES = 10 * 1024 * 1024;\nconst PRIVATE_HOST =\n  /^(localhost|0\\.0\\.0\\.0|127\\.|10\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2\\d|3[01])\\.|\\[?::1\\]?$|\\[?f[cd])/i;\n\n/**\n * GET /api/image-proxy?url= \u2014 re-serves a remote image from our own origin.\n * html-to-image (projector texture, PNG export) has to read the logo's pixels,\n * which the browser blocks for hosts that don't send Access-Control-Allow-Origin.\n */\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\n  let target: URL;\n  try {\n    // req.query leaves values percent-encoded, so read the decoded param from the raw URL\n    const search = String(req.url ?? '').split('?')[1] ?? '';\n    target = new URL(new URLSearchParams(search).get('url') ?? '');\n  } catch {\n    res.status(400).json({ message: 'Invalid url' });\n    return;\n  }\n  if (!/^https?:$/.test(target.protocol) || PRIVATE_HOST.test(target.hostname)) {\n    res.status(400).json({ message: 'Only public http(s) URLs are allowed' });\n    return;\n  }\n\n  try {\n    const upstream = await fetch(target, { redirect: 'follow' });\n    const contentType = upstream.headers.get('content-type') ?? '';\n    if (!upstream.ok || !contentType.startsWith('image/')) {\n      res.status(502).json({ message: `Upstream returned ${upstream.status} ${contentType}` });\n      return;\n    }\n    const body = Buffer.from(await upstream.arrayBuffer());\n    if (body.length > MAX_BYTES) {\n      res.status(413).json({ message: `Image is larger than ${MAX_BYTES / 1024 / 1024} MB` });\n      return;\n    }\n    res\n      .status(200)\n      .header('Content-Type', contentType)\n      .header('Cache-Control', 'public, max-age=86400')\n      .header('Access-Control-Allow-Origin', '*')\n      .end(body);\n  } catch (error: any) {\n    res.status(502).json({ message: error?.message ?? 'Fetch failed' });\n  }\n}\n" }, { "path": "invoice", "id": "invoice", "file": "invoice.ts", "absPath": "/invoice", "__content": "import type { UmiApiRequest, UmiApiResponse } from '@umijs/max';\r\n\r\nimport { decodeInvoiceCode } from '@/components/Bills/helpers/invoice-link';\r\nimport { buildInvoicePage } from '@/utils/invoice-page';\r\n\r\nconst MAX_ITEMS = 200;\r\n\r\n/** GET /api/invoice?c=<code> \u2192 the SAMPLE invoice-details page a receipt QR opens. */\r\nexport default async function (req: UmiApiRequest, res: UmiApiResponse) {\r\n  const code = new URL(req.url ?? '', 'http://localhost').searchParams.get('c') ?? '';\r\n  try {\r\n    const bill = decodeInvoiceCode(code);\r\n    if ((bill.items?.length ?? 0) > MAX_ITEMS) throw new Error('Too many items');\r\n    res\r\n      .status(200)\r\n      .header('Content-Type', 'text/html; charset=utf-8')\r\n      .header('X-Robots-Tag', 'noindex, nofollow')\r\n      .header('Cache-Control', 'public, max-age=86400')\r\n      .end(buildInvoicePage(bill));\r\n  } catch {\r\n    res.status(404).header('Content-Type', 'text/plain; charset=utf-8').end('Invoice not found');\r\n  }\r\n}\r\n" }];
 var invoice_default2 = async (req, res) => {
   const umiReq = new import_apiRoute.UmiApiRequest(req, apiRoutes);
   await umiReq.readBody();

@@ -1,7 +1,8 @@
 /**
- * WinMart 2026 slip in Arial: logo + PHIẾU TÍNH TIỀN with the QR top-right, "date|MSCH|PTT" and
- * "NV|Mã CQT" lines, Mặt hàng header with KM / T.Tiền columns, name over "qty x price  KM  total"
- * item rows, TỔNG TIỀN HÀNG + Tiền cần thanh toán, e-invoice note with the auth code, barcode.
+ * WinMart+ small-store slip (2026) in Arial: logo + PHIẾU TÍNH TIỀN with the QR top-right,
+ * "date|MSCH|PTT" and "NV|Mã CQT" lines, Mặt hàng / KM / T.Tiền header, "name  KM  total" rows
+ * with a "qty  x  price" line under multi-quantity items, TỔNG TIỀN HÀNG + Tiền cần thanh toán,
+ * e-invoice note with the auth code, then the disclaimer + hotline. No barcode, no payment lines.
  */
 import { Flex } from 'antd';
 import React from 'react';
@@ -11,10 +12,10 @@ import { formatDateTime, formatMoney } from '@/components/Bills/helpers/calc';
 import { createRandom } from '@/components/Bills/helpers/random';
 import {
   Cells,
+  CharLine,
   KeyValue,
   Logo,
   PrintImage,
-  Spacer,
   Text,
   Wordmark,
 } from '@/components/Bills/shared/Print';
@@ -39,7 +40,7 @@ const WinMart2026: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, 
             defaultAlign="left"
             fallback={<Wordmark text={store.name} size={s * 2.2} letterSpacing={0} />}
           />
-          <Text size={s * 1.35} bold>
+          <Text size={s * 1.35}>
             {t('receipt.bill').toUpperCase()}
           </Text>
         </Flex>
@@ -67,19 +68,28 @@ const WinMart2026: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, 
       />
       {totals.lines.map((line) => (
         <Flex vertical key={line.index}>
-          <Text>{line.title}</Text>
+          {/* same flex split as the header so KM / T.Tiền line up */}
           <Cells
             cells={[
-              // same flex split as the header so KM / T.Tiền line up
-              { text: `${line.quantity} x ${formatMoney(line.unitPrice)}`, flex: 3 },
+              { text: line.title, flex: 3 },
               { text: line.discount ? `-${formatMoney(line.discount)}` : '', ...money },
               { text: formatMoney(line.lineTotal), ...money },
             ]}
           />
+          {line.quantity !== 1 ? (
+            <Cells
+              cells={[
+                { text: line.quantity, flex: 1.5 },
+                { text: 'x', flex: 1.5, align: 'center' },
+                { text: formatMoney(line.unitPrice), ...money },
+                { text: '', flex: 2 },
+              ]}
+            />
+          ) : null}
         </Flex>
       ))}
 
-      <Spacer size={4} />
+      <CharLine className="my-1" />
       <Cells
         cells={[
           { text: t('receipt.totalGoods').toUpperCase(), flex: 3, bold: true },
@@ -90,32 +100,20 @@ const WinMart2026: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, 
           { text: formatMoney(totals.grandTotal), ...money, bold: true },
         ]}
       />
-      <KeyValue label={t('receipt.amountToPay')} value={formatMoney(totals.grandTotal)} bold />
-      <KeyValue
-        label={transaction.paymentMethod || t('receipt.cash')}
-        value={formatMoney(totals.amountPaid)}
-      />
-      {totals.change ? (
-        <KeyValue label={t('receipt.change')} value={formatMoney(totals.change)} />
-      ) : null}
-
-      <Spacer size={6} />
-      <Text>{`${data.footerNote ?? ''} (${t('receipt.invoiceAuthCode')}: ${authCode}). ${t(
-        'receipt.wrongInfoDisclaimer',
-      )} Hotline: ${store.hotline ?? ''}`}</Text>
-      {display.showBarcode !== false ? (
-        <Flex justify="center" className="mt-2">
-          <PrintImage src={codes.barcodeDataUrl} width={Math.round(s * 15)} height={s * 2.6} />
-        </Flex>
-      ) : null}
+      <KeyValue label={t('receipt.amountToPay')} value={formatMoney(totals.grandTotal)} />
+      <CharLine className="my-1" />
+      <Text>{`${data.footerNote ?? ''} (${t(
+        'receipt.invoiceAuthCode',
+      )}: ${authCode}).`}</Text>
+      <Text>{`${t('receipt.wrongInfoDisclaimer')} Hotline: ${store.hotline ?? ''}`}</Text>
     </Flex>
   );
 };
 
 export const winMart2026Template: TBillTemplate = {
   id: 'winmart-2026',
-  name: 'WinMart 2026 layout',
-  description: 'Minimart slip, QR beside the title, KM / T.Tiền columns, auth code in the note',
+  name: 'WinMart+ small store layout',
+  description: 'WinMart+ 2026 slip, QR beside the title, KM / T.Tiền columns, auth code in note',
   printerStyle: 'Arial / Helvetica',
   component: WinMart2026,
   fontId: FONT_ID.arimo,
@@ -129,8 +127,6 @@ export const winMart2026Template: TBillTemplate = {
     'transaction.invoiceNo',
     'transaction.billId',
     'transaction.cashier',
-    'transaction.paymentMethod',
-    'transaction.amountPaid',
     'transaction.lookupCode',
     'item.discount',
     'footerNote',
@@ -149,7 +145,6 @@ export const winMart2026Template: TBillTemplate = {
     transaction: {
       invoiceNo: '100126010100001',
       cashier: '00000001',
-      paymentMethod: 'VietQR',
     },
     footerNote: 'Truy cập hoadon.example.com trong 60 phút để xuất hóa đơn',
   },

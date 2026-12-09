@@ -138,6 +138,7 @@ export const useBillForm = () => {
     deferredTemplateId,
     deferredStore?.logoUrl,
     deferredStore?.logoWidth,
+    deferredStore?.logoCrop,
     deferredStore?.logoAlign,
     deferredStore?.showLogo,
     formatMessage,

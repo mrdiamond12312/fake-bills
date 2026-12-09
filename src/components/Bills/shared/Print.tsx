@@ -235,12 +235,50 @@ export const Logo: React.FC<{
 }> = ({ store, fallback, defaultWidth = 180, defaultAlign = 'center', inline }) => {
   if (store.showLogo === false) return null;
   const width = store.logoWidth ?? defaultWidth;
+  const crop = store.logoCrop;
+  // values can come from the API query, so only a sane rectangle is applied
+  const [x, y, cropW, cropH, aspect] = [
+    crop?.x,
+    crop?.y,
+    crop?.width,
+    crop?.height,
+    crop?.aspect,
+  ].map(Number);
+  const cropped =
+    [x, y, cropW, cropH, aspect].every(Number.isFinite) && cropW > 0 && cropH > 0 && aspect > 0;
+  // same box as the uncropped logo: `width` wide, never taller than `width`
+  const boxH = cropped ? Math.min(width / aspect, width) : 0;
+  const boxW = boxH * aspect;
+  const imgW = (boxW * 100) / cropW;
+  const imgH = (boxH * 100) / cropH;
   return (
     <Flex
       justify={justifyOf(store.logoAlign ?? defaultAlign)}
       className={inline ? 'shrink-0' : 'w-full mb-1.5'}
     >
-      {store.logoUrl ? (
+      {store.logoUrl && cropped ? (
+        <Flex
+          className="shrink-0 overflow-hidden"
+          style={{ position: 'relative', width: boxW, height: boxH }}
+        >
+          <Image
+            src={browserSafeSrc(store.logoUrl)}
+            width={imgW}
+            height={imgH}
+            preview={false}
+            // antd's wrapper would shrink to the box and squash the image into it
+            rootClassName="shrink-0"
+            style={{
+              position: 'absolute',
+              width: imgW,
+              height: imgH,
+              left: (-x * imgW) / 100,
+              top: (-y * imgH) / 100,
+              objectFit: 'fill',
+            }}
+          />
+        </Flex>
+      ) : store.logoUrl ? (
         <Image
           src={browserSafeSrc(store.logoUrl)}
           width={width}

@@ -14,7 +14,6 @@ import {
   Button,
   Card,
   Col,
-  Collapse,
   Flex,
   Form,
   Grid,
@@ -147,36 +146,15 @@ const AdminBillCreate: React.FC = () => {
                   <Card title={t('bills.section.tax', 'Tax & totals')}>
                     <TaxInfo control={control} totals={totals} />
                   </Card>
-                  <Collapse
-                    defaultActiveKey={['store']}
-                    style={{ backgroundColor: token.colorBgContainer }}
-                    items={[
-                      {
-                        key: 'store',
-                        label: t('bills.section.store', 'Store info'),
-                        children: <StoreInfo control={control} fields={fields} />,
-                      },
-                      {
-                        key: 'transaction',
-                        label: t('bills.section.transaction', 'Transaction'),
-                        children: (
-                          <TransactionInfo
-                            control={control}
-                            fields={fields}
-                            bill={bill}
-                            codes={codes}
-                          />
-                        ),
-                      },
-                      {
-                        key: 'display',
-                        label: t('bills.section.display', 'Print & watermark'),
-                        children: (
-                          <DisplayOptions control={control} onShuffle={handleShuffleCodes} />
-                        ),
-                      },
-                    ]}
-                  />
+                  <Card title={t('bills.section.store', 'Store info')}>
+                    <StoreInfo control={control} fields={fields} />
+                  </Card>
+                  <Card title={t('bills.section.transaction', 'Transaction')}>
+                    <TransactionInfo control={control} fields={fields} bill={bill} codes={codes} />
+                  </Card>
+                  <Card title={t('bills.section.display', 'Print & watermark')}>
+                    <DisplayOptions control={control} onShuffle={handleShuffleCodes} />
+                  </Card>
                 </Flex>
               </Form>
             </Col>

@@ -30,12 +30,15 @@ export const templatesLocale = {
   'bills.template.go-tops.name': 'Mẫu GO! / Tops Market',
   'bills.template.go-tops.description':
     'POS đại siêu thị: dòng SL × giá, tổng tiền in cao gấp đôi, bảng VAT, QR cuối phiếu',
-  'bills.template.winmart.name': 'Mẫu WinMart / Bách Hóa Xanh',
+  'bills.template.bach-hoa-xanh.name': 'Mẫu Bách Hóa Xanh',
+  'bills.template.bach-hoa-xanh.description':
+    'Phiếu thanh toán bách hóa, Số CT / Ngày CT, dòng SL / Giá bán / T.Tiền, tổng đã làm tròn',
+  'bills.template.winmart.name': 'Mẫu WinMart / WinMart+',
   'bills.template.winmart.description':
-    'Phiếu nhỏ gọn cho cửa hàng mini, cột khuyến mãi, QR và ghi chú hóa đơn điện tử cạnh nhau',
-  'bills.template.winmart-2026.name': 'Mẫu WinMart 2026',
+    'Hóa đơn bán hàng, dòng mã vạch / đơn giá / SL / T.Tiền, khối TỔNG in hoa, số tham chiếu + QR',
+  'bills.template.winmart-2026.name': 'Mẫu WinMart+ cửa hàng nhỏ',
   'bills.template.winmart-2026.description':
-    'Phiếu siêu thị mini, QR cạnh tiêu đề, cột KM / T.Tiền, mã xác thực trong ghi chú',
+    'Phiếu WinMart+ 2026, QR cạnh tiêu đề, cột KM / T.Tiền, mã xác thực trong ghi chú',
   'bills.template.kingfood.name': 'Mẫu Kingfoodmart',
   'bills.template.kingfood.description':
     'Phiếu siêu thị, tên hàng trên dòng giá / SL / thành tiền, kẻ nét đứt, giá cũ gạch ngang',
