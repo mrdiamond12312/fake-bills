@@ -142,4 +142,5 @@ export const receiptLocale = {
   'receipt.receiptCode': 'Receipt code',
   'receipt.samplePageNotice': 'Sample page for OCR testing. Not valid for payment or invoicing.',
   'receipt.vatInvoiceUnavailable': 'Sample page: VAT invoices cannot be issued.',
+  'receipt.offerDiscount': 'Offer disc',
 };

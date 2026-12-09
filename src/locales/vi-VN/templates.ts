@@ -39,6 +39,15 @@ export const templatesLocale = {
   'bills.template.kingfood.name': 'Mẫu Kingfoodmart',
   'bills.template.kingfood.description':
     'Phiếu siêu thị, tên hàng trên dòng giá / SL / thành tiền, kẻ nét đứt, giá cũ gạch ngang',
+  'bills.template.annam-gourmet.name': 'Mẫu An Nam Gourmet',
+  'bills.template.annam-gourmet.description':
+    'Phiếu gourmet, dòng SKU / tên / ĐVT-SL-giá-thành tiền, Receipt No. GSAP-AP',
+  'bills.template.mena.name': 'Mẫu Mena Gourmet Market',
+  'bills.template.mena.description':
+    'Phiếu siêu thị, tên trên dòng SKU / SL / giá / thành tiền, mã HĐ = Số HĐ + ngày + giờ',
+  'bills.template.finelife.name': 'Mẫu FineLife',
+  'bills.template.finelife.description':
+    'Phiếu siêu thị cao cấp, Mã CQT ở đầu phiếu, tên trên dòng SKU / SL x giá / thành tiền',
   'bills.font.archivo-narrow': 'Arial Narrow',
   'bills.font.arimo': 'Arial / Helvetica',
   'bills.font.ibm-plex-mono': 'Mono chân vuông kiểu Courier',

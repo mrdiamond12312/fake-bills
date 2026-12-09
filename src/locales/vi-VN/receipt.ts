@@ -144,4 +144,5 @@ export const receiptLocale = {
   'receipt.samplePageNotice':
     'Trang mẫu dùng để kiểm thử OCR, không có giá trị thanh toán hay xuất hóa đơn.',
   'receipt.vatInvoiceUnavailable': 'Trang mẫu: không xuất được hóa đơn GTGT.',
+  'receipt.offerDiscount': 'Giảm giá KM',
 };

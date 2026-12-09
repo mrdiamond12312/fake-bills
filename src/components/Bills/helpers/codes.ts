@@ -29,7 +29,7 @@ const randomTaxAuthorityCode = (
  * QR + barcode for a bill. Custom content from `display.qrText` / `display.barcodeText` when set;
  * otherwise the template's `qrValue`, else a link to our SAMPLE invoice page (/api/invoice). The
  * barcode falls back to the template's own receipt-number format (`barcodeValue`) when it has one. `transaction.billId`
- * overrides whichever of the two (Mã CQT or barcode) the template prints as the OCR `bill_id`.
+ * overrides whichever the template prints as the OCR `bill_id` (Mã CQT, barcode or receipt number).
  */
 export const generateBillCodes = (data: TBillData) => {
   const seed = data.display?.seed || 'receipt-lab';
@@ -90,7 +90,14 @@ export const generateBillCodes = (data: TBillData) => {
     barcodeValue,
     barcodeDataUrl: svgToDataUrl(barcodeSvg),
     taxAuthorityCode,
-    billId: billIdSource === 'cqt' ? taxAuthorityCode : billIdSource ? barcodeValue : '',
+    billId:
+      billIdSource === 'cqt'
+        ? taxAuthorityCode
+        : billIdSource === 'receipt'
+        ? billIdOverride || randomBarcode
+        : billIdSource
+        ? barcodeValue
+        : '',
     generatedBillId:
       billIdSource === 'cqt' ? presetTaxAuthorityCode : billIdSource ? randomBarcode : '',
   } satisfies TBillCodes;
