@@ -37,7 +37,7 @@ const Pair: React.FC<{ label: string; value: string; flex: number }> = ({ label,
 const WinMart: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, t }) => {
   const { store, transaction, display } = data;
   const s = font.size;
-  // HĐ doubles as Số tham chiếu and is the OCR bill_id
+  // HĐ doubles as Số tham chiếu and is the OCR bill_id: a Mã CQT (M1-YY-…), the backend's winmart rule
   const invoiceNo = codes.billId;
   const cols = {
     name: { flex: 4 },
@@ -171,13 +171,7 @@ export const winMartTemplate: TBillTemplate = {
   fontSize: 15,
   paperWidth: PAPER_WIDTH.mm80 - 64,
   catalogAccounts: ['winmart'],
-  billId: { source: 'receipt', retailer: 'winmart' },
-  /** HĐ: Quầy + YYMM + 5-digit ticket, e.g. 539901 2401 02790 */
-  barcodeValue: ({ transaction }, random) =>
-    `${(transaction.posNo ?? '').replace(/\D/g, '').padStart(6, '0').slice(-6)}${formatDateTime(
-      transaction.dateTime,
-      'YYYYMMDDHHmmss',
-    ).slice(2, 6)}${random.digits(5)}`,
+  billId: { source: 'cqt', retailer: 'winmart' },
   fields: [
     'store.slogan',
     'store.address',
