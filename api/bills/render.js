@@ -160864,12 +160864,49 @@ var browserSafeSrc = (src) => {
 var Logo = ({ store, fallback, defaultWidth = 180, defaultAlign = "center", inline }) => {
   if (store.showLogo === false) return null;
   const width = store.logoWidth ?? defaultWidth;
+  const crop = store.logoCrop;
+  const [x2, y, cropW, cropH, aspect] = [
+    crop?.x,
+    crop?.y,
+    crop?.width,
+    crop?.height,
+    crop?.aspect
+  ].map(Number);
+  const cropped = [x2, y, cropW, cropH, aspect].every(Number.isFinite) && cropW > 0 && cropH > 0 && aspect > 0;
+  const boxH = cropped ? Math.min(width / aspect, width) : 0;
+  const boxW = boxH * aspect;
+  const imgW = boxW * 100 / cropW;
+  const imgH = boxH * 100 / cropH;
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     import_antd.Flex,
     {
       justify: justifyOf(store.logoAlign ?? defaultAlign),
       className: inline ? "shrink-0" : "w-full mb-1.5",
-      children: store.logoUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      children: store.logoUrl && cropped ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        import_antd.Flex,
+        {
+          className: "shrink-0 overflow-hidden",
+          style: { position: "relative", width: boxW, height: boxH },
+          children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            import_antd.Image,
+            {
+              src: browserSafeSrc(store.logoUrl),
+              width: imgW,
+              height: imgH,
+              preview: false,
+              rootClassName: "shrink-0",
+              style: {
+                position: "absolute",
+                width: imgW,
+                height: imgH,
+                left: -x2 * imgW / 100,
+                top: -y * imgH / 100,
+                objectFit: "fill"
+              }
+            }
+          )
+        }
+      ) : store.logoUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
         import_antd.Image,
         {
           src: browserSafeSrc(store.logoUrl),
@@ -164037,6 +164074,7 @@ var billFromQuery = (params) => {
   const reference = normalizeBillData({ templateId: billParams.get("templateId") ?? void 0 });
   reference.transaction.amountPaid ??= 0;
   reference.store.logoWidth ??= 0;
+  reference.store.logoCrop ??= { x: 0, y: 0, width: 0, height: 0, aspect: 0 };
   reference.items = [{ ...reference.items[0], discount: 0 }];
   return unflattenQuery(billParams, reference);
 };
@@ -213770,7 +213808,7 @@ var compact = (value, defaults = {}) => (0, import_lodash.pickBy)(
 );
 var encodeInvoiceCode = (bill) => {
   const { defaults } = getBillTemplate(bill.templateId);
-  const store = (0, import_lodash.omit)(bill.store, ["logoUrl", "logoWidth", "logoAlign", "showLogo"]);
+  const store = (0, import_lodash.omit)(bill.store, ["logoUrl", "logoWidth", "logoCrop", "logoAlign", "showLogo"]);
   const packed = {
     t: bill.templateId,
     s: compact(store, defaults.store),

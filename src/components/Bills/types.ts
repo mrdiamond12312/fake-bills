@@ -9,6 +9,8 @@ export type TReceiptLanguage = 'vi' | 'en';
 
 export type TLogoAlign = 'left' | 'center' | 'right';
 
+export type TLogoCrop = { x: number; y: number; width: number; height: number; aspect: number };
+
 export type TStoreInfo = {
   name: string;
   legalName?: string;
@@ -25,6 +27,8 @@ export type TStoreInfo = {
    */
   logoUrl?: string;
   logoWidth?: number;
+  /** Visible part of the logo image, in % of it; `aspect` is the part's width/height in pixels */
+  logoCrop?: TLogoCrop;
   logoAlign?: TLogoAlign;
   showLogo?: boolean;
 };

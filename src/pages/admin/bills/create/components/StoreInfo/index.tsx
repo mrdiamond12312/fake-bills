@@ -1,4 +1,4 @@
-import { UploadOutlined } from '@ant-design/icons';
+import { ScissorOutlined, UploadOutlined } from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
 import {
   Button,
@@ -11,6 +11,7 @@ import {
   Segmented,
   Tag,
   theme,
+  Tooltip,
   Typography,
   Upload,
 } from 'antd';
@@ -22,6 +23,7 @@ import InputText from '@/components/Input';
 import Slider from '@/components/Input/Slider';
 import Switch from '@/components/Input/Switch';
 import TextArea from '@/components/Input/TextArea';
+import { LogoCropModal } from '@/pages/admin/bills/create/components/StoreInfo/LogoCropModal';
 import { isFieldVisible } from '@/pages/admin/bills/create/helpers/billFormKeys';
 
 const { Item } = Form;
@@ -93,6 +95,10 @@ export const StoreInfo: React.FC<{ control: any; fields: TBillField[] }> = ({
   const logoUrl: string | undefined = useWatch({ control, name: 'store.logoUrl' });
   const logoAlign = useWatch({ control, name: 'store.logoAlign' }) ?? 'center';
   const [logoError, setLogoError] = useState(false);
+  const logoCrop = useWatch({ control, name: 'store.logoCrop' });
+  const [isCropOpen, setIsCropOpen] = useState(false);
+  // a crop belongs to one image; a new image starts uncropped
+  const clearCrop = () => setValue('store.logoCrop', undefined, { shouldDirty: true });
 
   const handleLogoFile = (file: File) => {
     if (file.size > MAX_LOGO_BYTES) {
@@ -105,7 +111,10 @@ export const StoreInfo: React.FC<{ control: any; fields: TBillField[] }> = ({
       return false;
     }
     const reader = new FileReader();
-    reader.onload = () => setValue('store.logoUrl', String(reader.result), { shouldDirty: true });
+    reader.onload = () => {
+      setValue('store.logoUrl', String(reader.result), { shouldDirty: true });
+      clearCrop();
+    };
     reader.readAsDataURL(file);
     return false;
   };
@@ -182,9 +191,26 @@ export const StoreInfo: React.FC<{ control: any; fields: TBillField[] }> = ({
                         defaultMessage: 'Logo image URL (src), e.g. https://…/logo.png',
                       })}
                       allowClear
+                      onInput={clearCrop}
                     />
                   </div>
                 )}
+                {logoUrl ? (
+                  <Tooltip
+                    title={formatMessage({
+                      id: 'bills.form.store.logo.crop',
+                      defaultMessage: 'Crop logo',
+                    })}
+                  >
+                    <Button
+                      icon={<ScissorOutlined />}
+                      type={logoCrop ? 'primary' : 'default'}
+                      ghost={!!logoCrop}
+                      disabled={showLogo === false}
+                      onClick={() => setIsCropOpen(true)}
+                    />
+                  </Tooltip>
+                ) : null}
                 <Upload
                   accept="image/png,image/jpeg,image/svg+xml,image/webp"
                   showUploadList={false}
@@ -199,6 +225,14 @@ export const StoreInfo: React.FC<{ control: any; fields: TBillField[] }> = ({
                   </Button>
                 </Upload>
               </Flex>
+              {isCropOpen && logoUrl ? (
+                <LogoCropModal
+                  src={logoUrl}
+                  value={logoCrop}
+                  onChange={(crop) => setValue('store.logoCrop', crop, { shouldDirty: true })}
+                  onClose={() => setIsCropOpen(false)}
+                />
+              ) : null}
               {logoUrl && logoError ? (
                 <Typography.Text type="warning" className="text-body-3-regular">
                   {formatMessage({

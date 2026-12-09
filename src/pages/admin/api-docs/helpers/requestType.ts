@@ -51,6 +51,8 @@ type BillRenderRequest = {
     logoUrl?: string;
     /** px */
     logoWidth?: number;
+    /** Visible part of the logo, in % of the image; aspect = that part's width / height in px */
+    logoCrop?: { x: number; y: number; width: number; height: number; aspect: number };
     logoAlign?: 'left' | 'center' | 'right';
     showLogo?: boolean;
   };

@@ -123,6 +123,10 @@ export const billsLocale = {
   'bills.form.store.logo.hint':
     'URL ảnh (src) hoặc tải lên (≤ 400 KB). Trình duyệt sẽ nhớ logo cho cửa hàng này; xoá để quên. Để trống → mẫu in tên cửa hàng dạng chữ.',
   'bills.form.store.logo.upload': 'Tải lên',
+  'bills.form.store.logo.crop': 'Cắt logo',
+  'bills.form.store.logo.crop.reset': 'Bỏ cắt',
+  'bills.form.store.logo.crop.zoom': 'Thu phóng',
+  'bills.form.store.logo.crop.aspect': 'Tỉ lệ khung',
   'bills.form.store.logo.uploaded': 'Ảnh đã tải lên',
   'bills.form.store.name': 'Tên cửa hàng',
   'bills.form.store.phone': 'Điện thoại',

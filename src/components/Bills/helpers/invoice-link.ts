@@ -45,7 +45,7 @@ const compact = <T extends object>(value: T, defaults: Partial<T> = {}) =>
 export const encodeInvoiceCode = (bill: TBillData) => {
   // called at render time, so the registry ⇄ template import cycle is already resolved
   const { defaults } = getBillTemplate(bill.templateId);
-  const store = omit(bill.store, ['logoUrl', 'logoWidth', 'logoAlign', 'showLogo']);
+  const store = omit(bill.store, ['logoUrl', 'logoWidth', 'logoCrop', 'logoAlign', 'showLogo']);
   const packed = {
     t: bill.templateId,
     s: compact(store, defaults.store),

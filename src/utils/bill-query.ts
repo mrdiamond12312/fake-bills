@@ -41,6 +41,7 @@ export const billFromQuery = (params: URLSearchParams): TDeepPartialBill | undef
   const reference = normalizeBillData({ templateId: billParams.get('templateId') ?? undefined });
   reference.transaction.amountPaid ??= 0;
   reference.store.logoWidth ??= 0;
+  reference.store.logoCrop ??= { x: 0, y: 0, width: 0, height: 0, aspect: 0 };
   reference.items = [{ ...reference.items[0], discount: 0 }];
   return unflattenQuery(billParams, reference) as TDeepPartialBill;
 };

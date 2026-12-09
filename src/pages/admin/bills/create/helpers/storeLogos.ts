@@ -4,7 +4,7 @@ import { readLocalStorage, writeLocalStorage } from '@/utils/local-storage';
 
 export type TStoreLogo = Pick<
   TBillData['store'],
-  'logoUrl' | 'logoWidth' | 'logoAlign' | 'showLogo'
+  'logoUrl' | 'logoWidth' | 'logoCrop' | 'logoAlign' | 'showLogo'
 >;
 
 type TStoreLogoMap = Record<string, TStoreLogo>;
@@ -14,9 +14,9 @@ export const readStoreLogos = () => readLocalStorage<TStoreLogoMap>(STORE_LOGO_S
 /** Remember (or forget, when the URL is cleared) the logo the user set for a template. */
 export const saveStoreLogo = (templateId: string, store: TBillData['store']) => {
   const logos = readStoreLogos();
-  const { logoUrl, logoWidth, logoAlign, showLogo } = store;
+  const { logoUrl, logoWidth, logoCrop, logoAlign, showLogo } = store;
   const next: TStoreLogoMap = { ...logos };
-  if (logoUrl) next[templateId] = { logoUrl, logoWidth, logoAlign, showLogo };
+  if (logoUrl) next[templateId] = { logoUrl, logoWidth, logoCrop, logoAlign, showLogo };
   else delete next[templateId];
   if (JSON.stringify(next[templateId]) === JSON.stringify(logos[templateId])) return;
   // throws when uploads fill the quota; the caller decides how loud to be

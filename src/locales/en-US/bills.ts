@@ -120,6 +120,10 @@ export const billsLocale = {
   'bills.form.store.logo.hint':
     'Image URL (src) or upload (≤ 400 KB). Remembered for this store in your browser; clear it to forget. Empty → the template prints the store name as a wordmark.',
   'bills.form.store.logo.upload': 'Upload',
+  'bills.form.store.logo.crop': 'Crop logo',
+  'bills.form.store.logo.crop.reset': 'Remove crop',
+  'bills.form.store.logo.crop.zoom': 'Zoom',
+  'bills.form.store.logo.crop.aspect': 'Aspect ratio',
   'bills.form.store.logo.uploaded': 'Uploaded image',
   'bills.form.store.name': 'Store name',
   'bills.form.store.phone': 'Phone',
