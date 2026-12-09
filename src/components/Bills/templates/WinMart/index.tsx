@@ -1,7 +1,8 @@
 /**
- * Compact minimart slip in Arial: logo, PHIẾU TÍNH TIỀN, "date|MSCH|PTT" line, NV, Mã CQT,
- * bilingual Mặt hàng/giá · Description header, name / SKU / "qty x price" item lines with the
- * amount below, TỔNG CỘNG VND block, pre-tax/VAT split, QR beside the e-invoice note, barcode.
+ * WinMart / WinMart+ "HÓA ĐƠN BÁN HÀNG" in Arial: centered logo + tagline, address and hotline,
+ * Ngày bán / Quầy and HĐ / NVBH pairs, Mặt hàng / Đơn giá / SL / T.Tiền header, name over
+ * "barcode  price  qty  total" rows, upper-case TỔNG … totals block, VAT note, Số tham chiếu,
+ * same-day invoice note, thanks + hotline/website, barcode, feedback note and QR.
  * Sections are split by dotted printed rules.
  */
 import { Flex } from 'antd';
@@ -15,6 +16,7 @@ import {
   KeyValue,
   Logo,
   PrintImage,
+  Spacer,
   Text,
   Wordmark,
 } from '@/components/Bills/shared/Print';
@@ -22,163 +24,192 @@ import type { TBillTemplate, TBillTemplateProps } from '@/components/Bills/types
 import { PAPER_WIDTH } from '@/const/bill';
 
 /** The printer's dotted rule between sections. */
-const Divider: React.FC = () => <CharLine char="." className="my-0.5" />;
+const Divider: React.FC = () => <CharLine char="." className="my-1" />;
+
+/** Bold "Label:" then the plain value, as the POS prints the header pairs. */
+const Pair: React.FC<{ label: string; value: string; flex: number }> = ({ label, value, flex }) => (
+  <Flex style={{ flex }} className="min-w-0">
+    <Text bold nowrap>{`${label}:`}</Text>
+    <Text>{` ${value}`}</Text>
+  </Flex>
+);
 
 const WinMart: React.FC<TBillTemplateProps> = ({ data, totals, codes, font, t }) => {
-  const { store, transaction, display, tax } = data;
+  const { store, transaction, display } = data;
   const s = font.size;
+  // HĐ doubles as Số tham chiếu and is the OCR bill_id
+  const invoiceNo = codes.billId;
+  const cols = {
+    name: { flex: 4 },
+    price: { flex: 2 },
+    qty: { flex: 1, align: 'center' as const },
+    total: { flex: 2, align: 'right' as const },
+  };
 
   return (
     <Flex vertical>
       <Logo
         store={store}
-        fallback={<Wordmark text={store.name} size={s * 2.4} letterSpacing={0} />}
+        fallback={
+          <Wordmark text={store.name} size={s * 2.4} letterSpacing={0} sub={store.slogan} />
+        }
       />
-      <Flex vertical align="center">
-        <Text align="center" size={s * 1.3} bold>
-          {t('receipt.bill').toUpperCase()}
-        </Text>
-        {/* MSCH (store code) sits between the date/time and PTT on one line */}
-        <Text align="center" size={s * 0.9}>{`${formatDateTime(
-          transaction.dateTime,
-          'DD/MM/YYYY HH:mm',
-        )}|MSCH:${store.branch ?? ''}|PTT:${transaction.invoiceNo ?? ''}`}</Text>
-        <Text align="center">{`NV:${transaction.cashier ?? ''}`}</Text>
-        <Text align="center">{`${t('receipt.taxAuthorityCode')}: ${codes.taxAuthorityCode}`}</Text>
+      <Divider />
+      {store.address ? <Text align="center">{store.address}</Text> : null}
+      {store.hotline ? <Text align="center">{store.hotline}</Text> : null}
+
+      <Text align="center" size={s * 1.2} bold className="my-2">
+        {t('receipt.salesInvoice').toUpperCase()}
+      </Text>
+      <Flex className="w-full">
+        <Pair
+          label={t('receipt.saleDate')}
+          value={formatDateTime(transaction.dateTime, 'DD/MM/YYYY HH:mm')}
+          flex={3}
+        />
+        <Pair label={t('receipt.counter')} value={transaction.posNo ?? ''} flex={2} />
+      </Flex>
+      <Flex className="w-full">
+        <Pair label={t('receipt.invoiceShort')} value={invoiceNo} flex={3} />
+        <Pair label={t('receipt.salesStaff')} value={transaction.cashier ?? ''} flex={2} />
       </Flex>
 
       <Cells
         className="mt-2"
         cells={[
-          { text: t('receipt.itemPrice'), flex: 3 },
-          { text: t('receipt.qty'), flex: 1, align: 'right' },
+          { text: t('receipt.goods'), ...cols.name, bold: true },
+          { text: t('receipt.unitPrice'), ...cols.price, bold: true },
+          { text: t('receipt.qty'), ...cols.qty, bold: true },
+          { text: t('receipt.amountShort'), ...cols.total, bold: true },
         ]}
       />
-      <Cells
-        cells={[
-          { text: t('receipt.descriptionBilingual'), flex: 3 },
-          { text: t('receipt.amountShort'), flex: 2, align: 'right' },
-        ]}
-      />
-      <Divider />
+      <Spacer size={s * 0.4} />
       {totals.lines.map((line) => (
-        <Flex vertical key={line.index}>
+        // the POS leaves a small gap between items
+        <Flex vertical key={line.index} style={{ marginTop: line.index ? s * 0.45 : 0 }}>
           <Text>{line.title}</Text>
-          {line.barcode ? <Text>{line.barcode}</Text> : null}
           <Cells
             cells={[
-              { text: `${line.quantity} x ${formatMoney(line.unitPrice)}`, flex: 3 },
-              { text: line.quantity, flex: 1, align: 'right' },
+              { text: line.barcode ?? '', ...cols.name },
+              { text: formatMoney(line.unitPrice), ...cols.price },
+              { text: line.quantity, ...cols.qty },
+              { text: formatMoney(line.unitPrice * line.quantity), ...cols.total },
             ]}
           />
           {line.discount ? (
             <KeyValue label={t('receipt.promo')} value={`-${formatMoney(line.discount)}`} />
           ) : null}
-          <Text align="right">{formatMoney(line.lineTotal)}</Text>
-          <Divider />
         </Flex>
       ))}
 
+      <Divider />
       <KeyValue
-        label={t('receipt.totalVnd').toUpperCase()}
+        label={t('receipt.invoiceValue').toUpperCase()}
+        value={formatMoney(totals.grossAmount)}
+        bold
+      />
+      {totals.totalDiscount ? (
+        <KeyValue
+          label={t('receipt.totalDiscount').toUpperCase()}
+          value={`-${formatMoney(totals.totalDiscount)}`}
+          bold
+        />
+      ) : null}
+      <KeyValue
+        label={t('receipt.totalPaymentAmount').toUpperCase()}
         value={formatMoney(totals.grandTotal)}
         bold
       />
-      <KeyValue label={t('receipt.quantity')} value={totals.totalQuantity} />
+      <KeyValue
+        label={t('receipt.totalCustomerPaid').toUpperCase()}
+        value={formatMoney(totals.amountPaid)}
+        bold
+      />
       <KeyValue
         label={transaction.paymentMethod || t('receipt.cash')}
         value={formatMoney(totals.amountPaid)}
       />
-      {totals.change ? (
-        <KeyValue label={t('receipt.change')} value={formatMoney(totals.change)} />
-      ) : null}
-      <Divider />
-
-      <Text>{`${t('receipt.netValue')}:`}</Text>
-      <Cells
-        cells={[
-          { text: '1', width: s * 1.5 },
-          {
-            text: t('receipt.vatRateOf', {
-              rate: Number(tax.vatRate).toFixed(2),
-              base: formatMoney(totals.preTaxAmount),
-            }),
-            flex: 3,
-          },
-          { text: formatMoney(totals.preTaxAmount), flex: 2, align: 'right' },
-        ]}
+      <KeyValue
+        label={t('receipt.totalChange').toUpperCase()}
+        value={formatMoney(totals.change)}
+        bold
       />
-      <Text align="right">{formatMoney(totals.vatAmount)}</Text>
-      {transaction.customerName ? (
-        <Flex vertical>
-          <Divider />
-          <Text>{`${t('receipt.customer')} ${transaction.customerName}`}</Text>
+      <Text align="center" className="mt-1">{`(${t('receipt.pricesIncludeVat')})`}</Text>
+
+      <Divider />
+      <KeyValue label={t('receipt.referenceNo')} value={invoiceNo} />
+      <Divider />
+      <Text align="center">{t('receipt.invoiceSameDayBilingual')}</Text>
+      <Divider />
+      <Text align="center">{t('receipt.thanksAndSeeYou').toUpperCase()}</Text>
+      <Text align="center">{`Hotline: ${store.hotline ?? ''} ${t('receipt.website')}: ${
+        store.website ?? ''
+      }`}</Text>
+      {display.showBarcode !== false ? (
+        <Flex justify="center" className="mt-2">
+          <PrintImage src={codes.barcodeDataUrl} width={Math.round(s * 17)} height={s * 3} />
         </Flex>
       ) : null}
       <Divider />
-
-      <Flex gap={8} align="flex-start">
-        {display.showQr !== false ? (
-          <Flex vertical className="shrink-0">
-            <PrintImage src={codes.qrDataUrl} width={s * 6.5} />
-            <Text>{`${t('receipt.invoiceCode')}: ${(transaction.invoiceNo ?? '').slice(-4)}`}</Text>
-          </Flex>
-        ) : null}
-        <Flex vertical flex={1}>
-          <Text>{data.footerNote ?? ''}</Text>
-          {display.showBarcode !== false ? (
-            <Flex className="mt-2">
-              <PrintImage src={codes.barcodeDataUrl} width={Math.round(s * 13)} height={s * 2.4} />
-            </Flex>
-          ) : null}
-          <Text>{`${t('receipt.phone')}: ${store.hotline ?? ''}`}</Text>
+      <Text align="center">{data.footerNote ?? ''}</Text>
+      {display.showQr !== false ? (
+        <Flex justify="center" className="mt-1">
+          <PrintImage src={codes.qrDataUrl} width={s * 6} />
         </Flex>
-      </Flex>
+      ) : null}
     </Flex>
   );
 };
 
 export const winMartTemplate: TBillTemplate = {
   id: 'winmart',
-  name: 'WinMart / Bách Hóa Xanh layout',
-  description: 'Minimart slip, bilingual header, qty × price lines, pre-tax/VAT split, QR + note',
+  name: 'WinMart / WinMart+ layout',
+  description: 'HÓA ĐƠN BÁN HÀNG, barcode / price / qty / total rows, TỔNG … block, ref no + QR',
   printerStyle: 'Arial / Helvetica',
   component: WinMart,
   fontId: FONT_ID.arimo,
   fontSize: 15,
-  paperWidth: PAPER_WIDTH.mm58 + 16,
-  catalogAccounts: ['winmart', 'bach hoa xanh', 'bhx'],
-  billId: { source: 'cqt', retailer: 'winmart' },
+  paperWidth: PAPER_WIDTH.mm80 - 64,
+  catalogAccounts: ['winmart'],
+  billId: { source: 'receipt', retailer: 'winmart' },
+  /** HĐ: Quầy + YYMM + 5-digit ticket, e.g. 539901 2401 02790 */
+  barcodeValue: ({ transaction }, random) =>
+    `${(transaction.posNo ?? '').replace(/\D/g, '').padStart(6, '0').slice(-6)}${formatDateTime(
+      transaction.dateTime,
+      'YYYYMMDDHHmmss',
+    ).slice(2, 6)}${random.digits(5)}`,
   fields: [
-    'store.branch',
+    'store.slogan',
+    'store.address',
     'store.hotline',
-    'transaction.invoiceNo',
+    'store.website',
     'transaction.billId',
+    'transaction.posNo',
     'transaction.cashier',
     'transaction.paymentMethod',
     'transaction.amountPaid',
-    'transaction.customerName',
     'item.barcode',
     'item.discount',
     'footerNote',
   ],
   defaults: {
     store: {
-      name: 'HạnhPhúc',
-      /** MSCH: the store's numeric code */
-      branch: '1001',
-      hotline: '024 0000 0000',
+      name: 'HạnhPhúc+',
+      slogan: 'Tươi ngon mỗi ngày',
+      address: 'HP 01 Đường Số 1, Phường 1, Quận 1, TP. Hải Phòng Việt Nam',
+      hotline: '0240000000-10001',
+      website: 'www.example.com',
       /** Default logo image src for this template; empty → text wordmark */
       logoUrl: '',
       showLogo: true,
       logoAlign: 'center',
     },
     transaction: {
-      invoiceNo: '100126010100001',
+      posNo: '100001',
       cashier: '00000001',
-      paymentMethod: 'VietQR',
+      paymentMethod: 'Quét Mã QR',
     },
     footerNote:
-      'Quét QR để xuất hóa đơn hoặc truy cập hoadon.example.com trong 60 phút. Xin từ chối chịu trách nhiệm nếu nhập thông tin sai.',
+      'Quý khách vui lòng đánh giá chất lượng dịch vụ tại website https://example.com/danh-gia hoặc quét mã QR',
   },
 };

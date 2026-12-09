@@ -7,6 +7,7 @@
 import { aeonTemplate } from '@/components/Bills/templates/Aeon';
 import { aeonCitimartTemplate } from '@/components/Bills/templates/AeonCitimart';
 import { anNamGourmetTemplate } from '@/components/Bills/templates/AnNamGourmet';
+import { bachHoaXanhTemplate } from '@/components/Bills/templates/BachHoaXanh';
 import { circleKTemplate } from '@/components/Bills/templates/CircleK';
 import { coopmartTemplate } from '@/components/Bills/templates/Coopmart';
 import { emartTemplate } from '@/components/Bills/templates/Emart';
@@ -31,6 +32,7 @@ export const BILL_TEMPLATES: TBillTemplate[] = [
   emartTemplate,
   lotteMartTemplate,
   lotteMartQrTemplate,
+  bachHoaXanhTemplate,
   winMartTemplate,
   winMart2026Template,
   familyMartTemplate,

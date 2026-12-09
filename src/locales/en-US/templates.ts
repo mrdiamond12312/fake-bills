@@ -30,12 +30,15 @@ export const templatesLocale = {
   'bills.template.go-tops.name': 'GO! / Tops Market layout',
   'bills.template.go-tops.description':
     'Hypermarket POS: qty × price lines, double-height total, VAT table, QR footer',
-  'bills.template.winmart.name': 'WinMart / Bách Hóa Xanh layout',
+  'bills.template.bach-hoa-xanh.name': 'Bách Hóa Xanh layout',
+  'bills.template.bach-hoa-xanh.description':
+    'Grocery payment slip, Số CT / Ngày CT, SL / Giá bán / T.Tiền rows, rounded total',
+  'bills.template.winmart.name': 'WinMart / WinMart+ layout',
   'bills.template.winmart.description':
-    'Compact minimart slip, discount column, QR + e-invoice note side by side',
-  'bills.template.winmart-2026.name': 'WinMart 2026 layout',
+    'Sales invoice, barcode / price / qty / total rows, upper-case totals, reference no + QR',
+  'bills.template.winmart-2026.name': 'WinMart+ small store layout',
   'bills.template.winmart-2026.description':
-    'Minimart slip, QR beside the title, KM / T.Tiền columns, auth code in the note',
+    'WinMart+ 2026 slip, QR beside the title, KM / T.Tiền columns, auth code in the note',
   'bills.template.kingfood.name': 'Kingfoodmart layout',
   'bills.template.kingfood.description':
     'Mart slip, name over price / qty / total rows with dashed rules, struck old price',
