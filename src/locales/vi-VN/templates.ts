@@ -41,13 +41,13 @@ export const templatesLocale = {
     'Phiếu siêu thị, tên hàng trên dòng giá / SL / thành tiền, kẻ nét đứt, giá cũ gạch ngang',
   'bills.template.annam-gourmet.name': 'Mẫu An Nam Gourmet',
   'bills.template.annam-gourmet.description':
-    'Phiếu gourmet, dòng SKU / tên / ĐVT-SL-giá-thành tiền, Receipt No. GSAP-AP',
+    'Phiếu mono căn trái, nhãn tiếng Anh có dấu chấm, SKU+tên / tên / SL-giá-thành tiền',
   'bills.template.mena.name': 'Mẫu Mena Gourmet Market',
   'bills.template.mena.description':
-    'Phiếu siêu thị, tên trên dòng SKU / SL / giá / thành tiền, mã HĐ = Số HĐ + ngày + giờ',
+    'Phiếu chữ Times, đầu phiếu Quầy / NV / Số HĐ, dòng SKU-giá-SL-VAT-thành tiền, không QR',
   'bills.template.finelife.name': 'Mẫu FineLife',
   'bills.template.finelife.description':
-    'Phiếu siêu thị cao cấp, Mã CQT ở đầu phiếu, tên trên dòng SKU / SL x giá / thành tiền',
+    'Mono không dấu, PHIEU TINH TIEN, Mã CQT ở đầu, dòng VAT%, mã vạch, QR + ghi chú',
   'bills.font.archivo-narrow': 'Arial Narrow',
   'bills.font.arimo': 'Arial / Helvetica',
   'bills.font.ibm-plex-mono': 'Mono chân vuông kiểu Courier',
