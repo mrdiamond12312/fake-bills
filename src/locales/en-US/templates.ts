@@ -41,13 +41,13 @@ export const templatesLocale = {
     'Mart slip, name over price / qty / total rows with dashed rules, struck old price',
   'bills.template.annam-gourmet.name': 'An Nam Gourmet layout',
   'bills.template.annam-gourmet.description':
-    'Gourmet slip, SKU / name / unit-qty-price-total rows, Receipt No. GSAP-AP',
+    'Left-aligned mono slip, dotted English labels, SKU+name / name / qty-price-amount',
   'bills.template.mena.name': 'Mena Gourmet Market layout',
   'bills.template.mena.description':
-    'Market slip, name over SKU / SL / price / total, Số HĐ + date + time as bill ID',
+    'Times slip, Quầy / NV / Số HĐ header, SKU-price-SL-VAT-total rows, no QR',
   'bills.template.finelife.name': 'FineLife layout',
   'bills.template.finelife.description':
-    'Premium mart slip, Mã CQT in the header, name over SKU / qty x price / total',
+    'Unaccented mono, PHIEU TINH TIEN, Mã CQT header, VAT% rows, barcode, QR + note',
   'bills.font.archivo-narrow': 'Arial Narrow',
   'bills.font.arimo': 'Arial / Helvetica',
   'bills.font.ibm-plex-mono': 'Courier-style slab mono',
